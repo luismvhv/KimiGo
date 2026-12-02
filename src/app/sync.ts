@@ -133,12 +133,22 @@ export class SyncEngine {
       const rows = (await this.db.table(tbl).bulkGet(keys.map((k) => this.pkOf(tbl, k) as IndexableType))) as (
         Rec | undefined
       )[];
-      const payload = rows
-        .filter((r): r is Rec => !!r)
-        .map((r) => {
-          const data = tbl === 'attempts' ? { ...r, id: undefined } : r;
-          return { tbl, key: keyOf(tbl, r), data: encodeDates(data) };
-        });
+      const present = rows.filter((r): r is Rec => !!r);
+      // intentos de antes de la v0.4: no tienen clave global; se les da una estable y se guarda
+      if (tbl === 'attempts') {
+        const missing = present.filter((r) => !r.rk);
+        for (const r of missing) r.rk = `${this.deviceId}:${crypto.randomUUID()}`;
+        if (missing.length) await this.apply(() => this.db.attempts.bulkPut(missing as never[]));
+      }
+      // una fila por clave (Postgres rechaza un upsert que toca la misma fila dos veces)
+      const byKey = new Map<string, { tbl: SyncTable; key: string; data: unknown }>();
+      for (const r of present) {
+        const key = keyOf(tbl, r);
+        if (!key || key === 'undefined') continue;
+        const data = tbl === 'attempts' ? { ...r, id: undefined } : r;
+        byKey.set(key, { tbl, key, data: encodeDates(data) });
+      }
+      const payload = [...byKey.values()];
       for (let i = 0; i < payload.length; i += 500) await remote.push(payload.slice(i, i + 500));
       this.outbox[tbl] = (this.outbox[tbl] ?? []).filter((k) => !keys.includes(k));
       this.save();

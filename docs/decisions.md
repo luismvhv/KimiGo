@@ -102,3 +102,6 @@ Si el navegador no tiene Web Speech, las lecciones sustituyen S1/S2 por dictado 
 - El cliente de Supabase se carga de forma diferida (57 kB gzip) solo si hay sesión o se vuelve del login.
 - Configuración de Google OAuth y URLs de vuelta: `docs/auth-setup.md` (pasos manuales del propietario).
 - Tests: fusión (unidad), dos dispositivos contra una nube en memoria, y e2e del login (redirección PKCE, canje del código simulado y primera subida con la API REST interceptada).
+
+### 2026-12-02 · v0.4.1: «ON CONFLICT DO UPDATE command cannot affect row a second time»
+Los intentos guardados antes de la v0.4 no tenían clave global (`rk`), así que todos se subían con la clave «undefined» y Postgres rechazaba el lote. Ahora, al subir, a cada intento sin clave se le asigna una estable (y se guarda en el dispositivo), y ningún lote lleva claves repetidas. El test de sincronización simula la base antigua y una nube que rechaza duplicados igual que Postgres.

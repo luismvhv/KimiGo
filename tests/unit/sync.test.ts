@@ -34,6 +34,9 @@ function memCloud(): Remote & { rows: Map<string, Row> } {
         .sort((a, b) => a.updated_at.localeCompare(b.updated_at));
     },
     async push(list) {
+      // como Postgres: un upsert no puede tocar la misma fila dos veces
+      if (new Set(list.map((r) => `${r.tbl}|${r.key}`)).size !== list.length)
+        throw new Error('ON CONFLICT DO UPDATE command cannot affect row a second time');
       for (const r of list)
         rows.set(`${r.tbl}|${r.key}`, {
           ...r,
@@ -134,5 +137,34 @@ describe('sincronización', () => {
     await b.eng.sync(cloud, { full: true });
     expect(await b.db.attempts.count()).toBe(1);
     expect(cloud.rows.size).toBe(1);
+  });
+
+  it('intentos de antes de la v0.4 (sin clave global) se suben sin chocar entre sí', async () => {
+    const cloud = memCloud();
+    const name = `legacy-${Math.random()}`;
+    // base de datos «antigua»: intentos escritos sin el motor de sincronización (sin rk)
+    const old = new KimiGoDB(name);
+    await old.attempts.bulkAdd(
+      [1, 2, 3].map((at) => ({
+        exerciseType: 'R1',
+        skill: 'reading' as const,
+        correct: true,
+        score: 1,
+        ms: 1,
+        hints: 0,
+        at,
+      })),
+    );
+    old.close();
+    const db = new KimiGoDB(name);
+    const eng = new SyncEngine(db, new MemKV(), 'legacy');
+    expect((await db.attempts.toArray()).every((a) => !a.rk)).toBe(true);
+    await eng.sync(cloud, { full: true });
+    expect([...cloud.rows.keys()].filter((k) => k.startsWith('attempts|'))).toHaveLength(3);
+    const rks = (await db.attempts.toArray()).map((a) => a.rk);
+    expect(new Set(rks).size).toBe(3);
+    // estables: una segunda sincronización no crea filas nuevas
+    await eng.sync(cloud, { full: true });
+    expect([...cloud.rows.keys()].filter((k) => k.startsWith('attempts|'))).toHaveLength(3);
   });
 });
