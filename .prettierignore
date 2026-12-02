@@ -1,0 +1,6 @@
+public/vendor
+public/data
+dist
+coverage
+data-src
+node_modules
