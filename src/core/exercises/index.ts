@@ -49,19 +49,19 @@ interface Base {
 export type Exercise = Base &
   (
     | { type: 'present'; item: WordItem | PhraseItem }
-    | { type: 'R1'; word: WordItem; options: Gloss[]; answer: number }
-    | { type: 'R2'; phrase: PhraseItem; options: Gloss[]; answer: number }
+    | { type: 'R1'; word: WordItem; options: Gloss[]; optionJa: string[]; answer: number }
+    | { type: 'R2'; phrase: PhraseItem; options: Gloss[]; optionJa: string[]; answer: number }
     | { type: 'W1'; gloss: Gloss; tiles: string[]; answer: string[] }
     | { type: 'W2'; gloss: Gloss; accepted: string[]; hint: string }
     | { type: 'W3'; say: string; accepted: string[] }
     | { type: 'W5'; before: string; after: string; gloss: Gloss; options: string[]; answer: string }
-    | { type: 'L1'; say: string; options: Gloss[]; answer: number }
+    | { type: 'L1'; say: string; options: Gloss[]; optionJa: string[]; answer: number }
     | { type: 'L2'; pair: MinimalPair; say: string; answer: 'a' | 'b' }
     | { type: 'L5'; say: string; answer: number }
-    | { type: 'S1'; ja: string; say: string; accepted: string[] }
-    | { type: 'S2'; ja: string; say: string; accepted: string[] }
+    | { type: 'S1'; ja: string; say: string; accepted: string[]; romaji?: string }
+    | { type: 'S2'; ja: string; say: string; accepted: string[]; romaji?: string }
     | { type: 'KR'; kana: KanaItem; options: string[]; answer: number }
-    | { type: 'KM'; kanji: KanjiItem; options: Gloss[]; answer: number }
+    | { type: 'KM'; kanji: KanjiItem; options: Gloss[]; optionJa: string[]; answer: number }
     | { type: 'TRACE'; char: string; prompt: Gloss | string; strokes: KanaItem['strokes']; stage: 'e' }
   );
 
@@ -91,18 +91,28 @@ export const sayOf = (x: WordItem | PhraseItem): string => (isPhrase(x) ? rubyRe
  */
 export const acceptedOf = (p: PhraseItem): string[] => [p.kana, ...p.accepted, stripRuby(p.ja)];
 
-function glossOptions(correct: Gloss, distractors: Gloss[], r: () => number, n = 4) {
-  const seen = new Set([correct.es]);
-  const ds: Gloss[] = [];
+/** Opción de respuesta: glosa y el japonés al que corresponde ('' si es de relleno). */
+export interface Opt {
+  gloss: Gloss;
+  ja: string;
+}
+
+function glossOptions(correct: Opt, distractors: Opt[], r: () => number, n = 4) {
+  const seen = new Set([correct.gloss.es]);
+  const ds: Opt[] = [];
   for (const d of shuffle(distractors, r)) {
-    if (seen.has(d.es)) continue;
-    seen.add(d.es);
+    if (seen.has(d.gloss.es)) continue;
+    seen.add(d.gloss.es);
     ds.push(d);
     if (ds.length >= n - 1) break;
   }
-  const options = shuffle([correct, ...ds], r);
-  return { options, answer: options.indexOf(correct) };
+  const opts = shuffle([correct, ...ds], r);
+  return { options: opts.map((o) => o.gloss), optionJa: opts.map((o) => o.ja), answer: opts.indexOf(correct) };
 }
+
+/** Japonés de una palabra para mostrar en explicaciones: 先生（せんせい）. */
+export const wordJa = (w: WordItem): string => (w.surface === w.kana ? w.kana : `${w.surface}（${w.kana}）`);
+const optOf = (x: WordItem | PhraseItem): Opt => ({ gloss: x.gloss, ja: 'ja' in x ? stripRuby(x.ja) : wordJa(x) });
 
 /** Ejercicios para un ítem (reconocer → comprender → producir → hablar). */
 export function exercisesForItem(
@@ -114,7 +124,10 @@ export function exercisesForItem(
   const out: Exercise[] = [];
   const star = item.star;
   if (isPhrase(item)) {
-    const others = [...pool.phrases.filter((p) => p.id !== item.id).map((p) => p.gloss), ...extraPhraseGlosses];
+    const others = [
+      ...pool.phrases.filter((p) => p.id !== item.id).map(optOf),
+      ...extraPhraseGlosses.map((gloss) => ({ gloss, ja: '' })),
+    ];
     out.push({
       type: 'R2',
       itemId: item.id,
@@ -122,7 +135,7 @@ export function exercisesForItem(
       skill: 'reading',
       star,
       phrase: item,
-      ...glossOptions(item.gloss, others, r),
+      ...glossOptions(optOf(item), others, r),
     });
     out.push({
       type: 'L1',
@@ -131,7 +144,7 @@ export function exercisesForItem(
       skill: 'listening',
       star,
       say: sayOf(item),
-      ...glossOptions(item.gloss, others, r),
+      ...glossOptions(optOf(item), others, r),
     });
     if (item.tiles && item.tiles.length >= 2) {
       const allTiles = pool.phrases.flatMap((p) => p.tiles ?? []).filter((t) => !item.tiles!.includes(t));
@@ -173,6 +186,7 @@ export function exercisesForItem(
         ja: item.ja,
         say: sayOf(item),
         accepted: acceptedOf(item),
+        romaji: item.romaji,
       });
       out.push({
         type: 'S2',
@@ -183,6 +197,7 @@ export function exercisesForItem(
         ja: item.ja,
         say: sayOf(item),
         accepted: acceptedOf(item),
+        romaji: item.romaji,
       });
     } else {
       out.push({
@@ -196,7 +211,10 @@ export function exercisesForItem(
       });
     }
   } else {
-    const others = [...pool.words.filter((w) => w.id !== item.id).map((w) => w.gloss), ...extraWordGlosses];
+    const others = [
+      ...pool.words.filter((w) => w.id !== item.id).map(optOf),
+      ...extraWordGlosses.map((gloss) => ({ gloss, ja: '' })),
+    ];
     out.push({
       type: 'R1',
       itemId: item.id,
@@ -204,7 +222,7 @@ export function exercisesForItem(
       skill: 'reading',
       star,
       word: item,
-      ...glossOptions(item.gloss, others, r),
+      ...glossOptions(optOf(item), others, r),
     });
     out.push({
       type: 'L1',
@@ -213,7 +231,7 @@ export function exercisesForItem(
       skill: 'listening',
       star,
       say: item.kana,
-      ...glossOptions(item.gloss, others, r),
+      ...glossOptions(optOf(item), others, r),
     });
     out.push({
       type: 'W2',
@@ -235,6 +253,7 @@ export function exercisesForItem(
         ja: item.surface === item.kana ? item.kana : `{${item.surface}|${item.kana}}`,
         say: item.kana,
         accepted: [item.kana],
+        romaji: item.romaji,
       });
   }
   return out;
@@ -392,8 +411,18 @@ export function exerciseForCard(itemId: string, facet: Facet, ctx: ReviewCtx): E
         strokes: k.strokes,
         stage: 'e',
       };
-    const others = [...ctx.kanji.values()].filter((x) => x.char !== k.char).map((x) => x.keyword);
-    return { type: 'KM', itemId, facet, skill: 'reading', star: 1, kanji: k, ...glossOptions(k.keyword, others, r) };
+    const others = [...ctx.kanji.values()]
+      .filter((x) => x.char !== k.char)
+      .map((x) => ({ gloss: x.keyword, ja: x.char }));
+    return {
+      type: 'KM',
+      itemId,
+      facet,
+      skill: 'reading',
+      star: 1,
+      kanji: k,
+      ...glossOptions({ gloss: k.keyword, ja: k.char }, others, r),
+    };
   }
   const it = byId(ctx.pool).get(itemId);
   if (!it) return undefined;
