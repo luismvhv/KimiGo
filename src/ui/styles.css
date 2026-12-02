@@ -255,8 +255,17 @@ ruby rt { font-size: 0.45em; color: var(--muted); }
 .forecast { display: flex; align-items: flex-end; gap: 6px; height: 80px; }
 .forecast div { flex: 1; background: var(--wood); border-radius: 4px 4px 0 0; position: relative; min-height: 2px; }
 .forecast div span { position: absolute; top: -18px; left: 0; right: 0; text-align: center; font-size: 0.7rem; color: var(--muted); }
-label.field { display: block; margin: 12px 0; }
-label.field > span { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+label.field, div.field { display: block; margin: 0 0 18px; }
+label.field > span, .field-label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; }
+.seg-wide { display: flex; width: 100%; }
+.seg-wide button { flex: 1; padding: 12px 18px; font-size: 1rem; }
+.seg-wide button + button { border-left: 1px solid var(--line); }
+label.check { display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: start; margin: 0 0 18px; cursor: pointer; }
+label.check:last-child { margin-bottom: 0; }
+label.check input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--yolk-ink); }
+.btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.btn-grid .wide { grid-column: 1 / -1; }
+.btn.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 35%, var(--line)); }
 select, input[type='number'] { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); width: 100%; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
 .seg button { border: none; background: transparent; padding: 8px 14px; cursor: pointer; }
@@ -340,3 +349,10 @@ a.kpi:hover { border-color: var(--wood); }
 .avatar i { position: absolute; right: -3px; bottom: -3px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 0.65rem; font-style: normal; background: var(--ok); color: #fff; border: 2px solid var(--bg); }
 .avatar i[data-s='syncing'] { background: var(--yolk); color: #1e1e1e; }
 .avatar i[data-s='error'], .avatar i[data-s='offline'] { background: var(--bad); }
+
+/* ── Instalar la app ───────────────────────────────────────────────────── */
+.panel.install { max-width: 480px; border-radius: 22px 22px 0 0; }
+@media (min-width: 640px) { .sheet:has(.install) { align-items: center; } .panel.install { border-radius: 22px; } }
+.benefits { list-style: none; padding: 0; margin: 18px 0; display: grid; gap: 12px; }
+.benefits li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; }
+.benefits li span { font-size: 1.2rem; text-align: center; }

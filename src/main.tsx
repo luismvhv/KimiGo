@@ -6,9 +6,15 @@ import { persist } from './db/index.ts';
 import { initCloud, restoreReturnHash } from './app/cloud.ts';
 import './ui/styles.css';
 
+import { listenInstall, scheduleInstallPrompt } from './app/install.ts';
+
+listenInstall();
 restoreReturnHash();
 render(<App />, document.getElementById('app')!);
 void boot()
   .then(() => persist())
-  .then(() => initCloud())
+  .then(() => {
+    scheduleInstallPrompt();
+    return initCloud();
+  })
   .catch(() => {});

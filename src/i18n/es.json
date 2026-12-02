@@ -320,5 +320,17 @@
   "account.state.syncing": "Sincronizando…",
   "account.state.ok": "Progreso guardado en la nube",
   "account.state.error": "No se pudo sincronizar",
-  "account.state.offline": "Sin conexión: se subirá al volver"
+  "account.state.offline": "Sin conexión: se subirá al volver",
+  "install.title": "Instala KimiGo",
+  "install.subtitle": "Tu academia de japonés, siempre a mano",
+  "install.b.home": "Un toque desde la pantalla de inicio: sin buscar la web ni abrir el navegador.",
+  "install.b.full": "A pantalla completa, sin barras del navegador: más espacio para trazar los kanji.",
+  "install.b.offline": "Funciona sin conexión: practica en el metro o en el avión.",
+  "install.b.fast": "Arranca al instante: la app se guarda en el dispositivo.",
+  "install.b.safe": "Tu progreso está más protegido: el sistema no lo borra para liberar espacio.",
+  "install.cta": "Instalar",
+  "install.later": "Ahora no",
+  "install.ios": "En iPhone o iPad: toca el botón Compartir (el cuadrado con la flecha) y elige «Añadir a pantalla de inicio».",
+  "install.ok": "Entendido",
+  "install.settings": "Instalar KimiGo en este dispositivo"
 }

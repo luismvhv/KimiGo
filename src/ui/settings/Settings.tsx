@@ -3,6 +3,7 @@ import { exportBackup, importBackup, persist, wipe } from '../../db/index.ts';
 import { boot, profile, saveProfile } from '../../app/store.ts';
 import { t } from '../../i18n/index.ts';
 import { Account } from './Account.tsx';
+import { canInstall, showInstall } from '../../app/install.ts';
 import { toast } from '../shared/Toast.tsx';
 import type { Mode } from '../../core/pace/index.ts';
 
@@ -38,12 +39,21 @@ export function Settings() {
     <div class="stack">
       <h1>{t('settings.title')}</h1>
       <Account />
+      {canInstall() && (
+        <button class="item" onClick={() => (showInstall.value = true)}>
+          <span class="ico">📲</span>
+          <span>
+            <span class="t">{t('install.settings')}</span>
+            <div class="s">{t('install.subtitle')}</div>
+          </span>
+        </button>
+      )}
       <div class="card">
         <div class="field">
-          <span class="small muted" id="lang-label">
+          <span class="field-label" id="lang-label">
             {t('settings.uiLang')}
           </span>
-          <div class="seg" role="group" aria-labelledby="lang-label">
+          <div class="seg seg-wide" role="group" aria-labelledby="lang-label">
             {(['es', 'en'] as const).map((l) => (
               <button key={l} aria-pressed={p.uiLang === l} onClick={() => saveProfile({ uiLang: l })}>
                 {l === 'es' ? 'Español' : 'English'}
@@ -70,7 +80,7 @@ export function Settings() {
             <option value="turbo">{t('settings.mode.turbo')}</option>
           </select>
         </label>
-        <label class="row field">
+        <label class="check">
           <input
             type="checkbox"
             checked={!!p.romajiInDojo}
@@ -81,7 +91,7 @@ export function Settings() {
             <div class="small muted">{t('settings.romajiDojoNote')}</div>
           </span>
         </label>
-        <label class="row field">
+        <label class="check">
           <input
             type="checkbox"
             checked={p.romajiTrainingWheels}
@@ -99,7 +109,7 @@ export function Settings() {
         <p class="small muted">
           {t('settings.persist')}: {persisted ? t('settings.persist.on') : t('settings.persist.off')}
         </p>
-        <div class="row">
+        <div class="btn-grid">
           <button class="btn" onClick={download}>
             {t('settings.export')}
           </button>
@@ -107,18 +117,17 @@ export function Settings() {
             {t('settings.import')}
             <input type="file" accept="application/json" class="hidden" onChange={upload} />
           </label>
+          <button
+            class="btn ghost danger wide"
+            onClick={async () => {
+              if (!confirm(t('settings.resetConfirm'))) return;
+              await wipe();
+              await boot();
+            }}
+          >
+            {t('settings.reset')}
+          </button>
         </div>
-        <button
-          class="btn ghost small"
-          style={{ marginTop: 14, color: 'var(--bad)' }}
-          onClick={async () => {
-            if (!confirm(t('settings.resetConfirm'))) return;
-            await wipe();
-            await boot();
-          }}
-        >
-          {t('settings.reset')}
-        </button>
       </div>
 
       <a class="item" href="#/credits">

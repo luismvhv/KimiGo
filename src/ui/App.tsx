@@ -3,6 +3,7 @@ import { bootProblem, ready, repairApp } from '../app/store.ts';
 import { t, type Key } from '../i18n/index.ts';
 import { LogoMark, Wordmark } from './shared/Logo.tsx';
 import { ToastHost } from './shared/Toast.tsx';
+import { InstallPrompt } from './shared/InstallPrompt.tsx';
 import { Today } from './today/Today.tsx';
 import { FudeHome } from './fude/FudeHome.tsx';
 import { CharPage } from './fude/CharPage.tsx';
@@ -126,6 +127,7 @@ export function App() {
         </footer>
       )}
       <ToastHost />
+      <InstallPrompt />
     </div>
   );
 }

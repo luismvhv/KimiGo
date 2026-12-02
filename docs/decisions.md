@@ -105,3 +105,7 @@ Si el navegador no tiene Web Speech, las lecciones sustituyen S1/S2 por dictado 
 
 ### 2026-12-02 · v0.4.1: «ON CONFLICT DO UPDATE command cannot affect row a second time»
 Los intentos guardados antes de la v0.4 no tenían clave global (`rk`), así que todos se subían con la clave «undefined» y Postgres rechazaba el lote. Ahora, al subir, a cada intento sin clave se le asigna una estable (y se guarda en el dispositivo), y ningún lote lleva claves repetidas. El test de sincronización simula la base antigua y una nube que rechaza duplicados igual que Postgres.
+
+### 2026-12-02 · v0.4.2: Ajustes más aireado e invitación a instalar
+- Ajustes: etiqueta encima del selector de idioma (que ocupa todo el ancho), casillas alineadas con su texto, y Exportar/Importar en dos columnas iguales con «Borrar todo el progreso» debajo ocupando el ancho de las dos.
+- Instalación (PWA): al entrar, si el navegador permite instalar (Chrome en Android y escritorio: `beforeinstallprompt`) y no está instalada, una ventana propone instalarla con sus ventajas (acceso desde la pantalla de inicio, pantalla completa, sin conexión, arranque instantáneo, progreso más protegido). En iPhone/iPad, que no tienen ese aviso, explica «Compartir → Añadir a pantalla de inicio». «Ahora no» la pospone 14 días; en Ajustes queda «Instalar KimiGo en este dispositivo».

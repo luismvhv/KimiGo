@@ -394,3 +394,25 @@ test('Cuenta: al volver del login se ve el usuario y el progreso se sube a la nu
   expect(pushed.some((p) => p.tbl === 'profile')).toBe(true);
   expect(pushed.every((p) => p.user_id === '00000000-0000-0000-0000-000000000001')).toBe(true);
 });
+
+test('Instalar: propone instalar la app con sus ventajas y «Ahora no» la pospone', async ({ page }) => {
+  await page.goto('/');
+  // simula el aviso nativo de Chrome (beforeinstallprompt)
+  await page.evaluate(() => {
+    const e = new Event('beforeinstallprompt') as Event & {
+      prompt: () => Promise<void>;
+      userChoice: Promise<{ outcome: string }>;
+    };
+    e.prompt = async () => {};
+    e.userChoice = Promise.resolve({ outcome: 'accepted' });
+    dispatchEvent(e);
+  });
+  const dialog = page.getByRole('dialog', { name: 'Instala KimiGo' });
+  await expect(dialog).toBeVisible({ timeout: 8000 });
+  await expect(dialog).toContainText('Funciona sin conexión');
+  await dialog.getByRole('button', { name: 'Ahora no' }).click();
+  await expect(dialog).toBeHidden();
+  await page.reload();
+  await page.waitForTimeout(5000);
+  await expect(page.getByRole('dialog', { name: 'Instala KimiGo' })).toBeHidden(); // pospuesto 14 días
+});
