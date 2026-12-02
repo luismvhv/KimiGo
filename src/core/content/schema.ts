@@ -85,6 +85,8 @@ export const WordItem = z.object({
   themes: z.array(z.string()).default([]),
   star: Star.default(1),
   source: z.enum(['curated', 'kantoro-mined']).default('curated'),
+  /** rōmaji Hepburn (lo calcula el build con el motor de Kantoro) */
+  romaji: z.string().optional(),
 });
 export type WordItem = z.infer<typeof WordItem>;
 
@@ -103,6 +105,8 @@ export const PhraseItem = z.object({
   note: Gloss.optional(),
   /** lectura revisada a mano cuando el analizador lee distinto (日本 → にほん, 何 → なん) */
   readingOverride: z.string().optional(),
+  /** rōmaji Hepburn con partículas wa/o/e (lo calcula el build) */
+  romaji: z.string().optional(),
   theme: z.string().default(''),
   star: Star.default(1),
 });
@@ -172,3 +176,45 @@ export const SurvivalWord = z.object({
   gloss: Gloss,
 });
 export type SurvivalWord = z.infer<typeof SurvivalWord>;
+
+/** Ficha de diccionario de una palabra (formato de `Analyzer.explain` de Kantoro), precalculada en el build. */
+export interface DictReading {
+  kana: string;
+  romaji: string;
+}
+export interface DictSense {
+  pos: string[];
+  misc: string[];
+  field: string[];
+  info: string[];
+  g: string[];
+}
+export interface DictEntry {
+  forms: string[];
+  readings: DictReading[];
+  common: boolean;
+  senses: DictSense[];
+  es: string[];
+}
+export interface DictKanji {
+  c: string;
+  strokes?: number;
+  grade?: number | null;
+  jlpt?: number | null;
+  on?: DictReading[];
+  kun?: (DictReading & { okurigana: string })[];
+  en?: string[];
+  es?: string[];
+  words?: { f: string; r: string; romaji: string; g: string }[];
+}
+export interface DictCard {
+  s: string;
+  k: string;
+  r: string;
+  entries: DictEntry[];
+  kanji: DictKanji[];
+  grammar: { s: string; romaji: string; desc: string }[];
+}
+
+export const Particle = z.object({ p: z.string(), romaji: z.string(), explanation: Gloss });
+export type Particle = z.infer<typeof Particle>;

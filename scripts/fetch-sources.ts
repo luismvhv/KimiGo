@@ -26,6 +26,17 @@ async function main() {
     }
     console.log('KANJIDIC2 → data-src/kanjidic.json.gz');
   }
+  // JMdict + KANJIDIC2 de Kantoro para las fichas de diccionario y el rōmaji (solo copia local)
+  const kdst = path.join(DATA_SRC, 'kantoro/data');
+  if (
+    !fs.existsSync(path.join(kdst, 'jmdict/meta.json')) &&
+    fs.existsSync(path.join(KANTORO_DIR, 'data/jmdict/meta.json'))
+  ) {
+    fs.mkdirSync(kdst, { recursive: true });
+    fs.cpSync(path.join(KANTORO_DIR, 'data/jmdict'), path.join(kdst, 'jmdict'), { recursive: true });
+    fs.copyFileSync(path.join(KANTORO_DIR, 'data/kanji.json.gz'), path.join(kdst, 'kanji.json.gz'));
+    console.log('JMdict de Kantoro → data-src/kantoro/data');
+  }
   const dic = loadKanjidic();
   const chars = new Set<string>([...HIRAGANA, ...KATAKANA].map((k) => k.char));
   for (const [ch, e] of Object.entries(dic)) if (e.g && e.g <= 3) chars.add(ch);
@@ -33,6 +44,12 @@ async function main() {
     words: { surface: string }[];
   };
   for (const w of surv.words) for (const ch of w.surface) if (/\p{Script=Han}/u.test(ch)) chars.add(ch);
+  // kanji usados en los temas
+  const tdir = path.join(CONTENT, 'themes');
+  for (const d of fs.readdirSync(tdir))
+    for (const f of fs.readdirSync(path.join(tdir, d)).filter((x) => x.startsWith('star')))
+      for (const ch of fs.readFileSync(path.join(tdir, d, f), 'utf8'))
+        if (/\p{Script=Han}/u.test(ch) && dic[ch]) chars.add(ch);
 
   const todo = [...chars].filter((c) => !fs.existsSync(path.join(DATA_SRC, 'kanjivg', hex(c) + '.svg')));
   console.log(`KanjiVG: ${chars.size} caracteres, faltan ${todo.length}`);

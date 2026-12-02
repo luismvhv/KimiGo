@@ -16,11 +16,14 @@ import {
   StarFile,
   ThemeMeta,
   SurvivalWord,
+  Particle,
+  type DictCard,
   type Gloss,
   type Theme,
   type ThemeIndexEntry,
 } from '../src/core/content/schema.ts';
 import { RADICAL_NAMES } from './lib/radicals.ts';
+import { loadEngine, phraseRomaji, wordCard } from './lib/kantoro.ts';
 
 const write = (rel: string, data: unknown) => {
   const f = path.join(OUT, rel);
@@ -98,7 +101,6 @@ function buildThemes() {
     ...m,
     starsAvailable: stars.map((s) => s.star),
   }));
-  for (const t of themes) write(`themes/${t.id}.json`, t);
   write('themes/index.json', index);
   return themes;
 }
@@ -128,7 +130,13 @@ function buildKanji(themes: Theme[]) {
   for (const w of themeWords) for (const c of w.surface) if (isHan(c)) themeFreq.set(c, (themeFreq.get(c) ?? 0) + 1);
 
   const gradeOf = (c: string) => dic[c]?.g ?? 99;
-  const chars = Object.keys(dic).filter((c) => (dic[c]!.g ?? 99) <= 3 || survChars.has(c));
+  // kanji de los temas fuera de 1º–3º (私, 英…): también se pueden practicar en Fude
+  const themeChars = new Set(
+    themes
+      .flatMap((t) => t.stars.flatMap((s) => [...s.words.map((w) => w.surface), ...s.phrases.map((p) => p.ja)]))
+      .flatMap((x) => [...x].filter(isHan)),
+  );
+  const chars = Object.keys(dic).filter((c) => (dic[c]!.g ?? 99) <= 3 || survChars.has(c) || themeChars.has(c));
   const phonOf = new Map<string, string>();
   for (const c of chars) {
     const p = findPhon(kvg(c));
@@ -223,14 +231,56 @@ function buildKanji(themes: Theme[]) {
   return valid;
 }
 
-function main() {
+/** Rōmaji de palabras y frases + fichas de diccionario (motor de Kantoro) + partículas. */
+async function buildDict(themes: Theme[]) {
+  const parts = YAML.parse(fs.readFileSync(path.join(CONTENT, 'grammar/particles.yaml'), 'utf8')) as {
+    particles: unknown[];
+  };
+  write(
+    'particles.json',
+    parts.particles.map((x) => Particle.parse(x)),
+  );
+  const eng = await loadEngine();
+  if (!eng) {
+    console.warn(
+      '⚠ Sin datos de Kantoro en data-src/kantoro: se conservan rōmaji y fichas anteriores (npm run data:fetch).',
+    );
+    const prev = path.join(OUT, 'themes');
+    for (const t of themes) {
+      const f = path.join(prev, `${t.id}.json`);
+      if (!fs.existsSync(f)) continue;
+      const old = JSON.parse(fs.readFileSync(f, 'utf8')) as Theme;
+      const rom = new Map(old.stars.flatMap((s) => [...s.words, ...s.phrases]).map((x) => [x.id, x.romaji]));
+      t.stars.forEach((s) => [...s.words, ...s.phrases].forEach((x) => (x.romaji = rom.get(x.id) ?? x.romaji)));
+    }
+    return;
+  }
+  const cards: Record<string, DictCard> = {};
+  for (const t of themes)
+    for (const s of t.stars) {
+      for (const w of s.words) {
+        const c = await wordCard(eng, w.surface, w.kana);
+        w.romaji = c.r;
+        cards[w.id] = c;
+      }
+      for (const p of s.phrases) p.romaji = await phraseRomaji(eng, p.ja);
+    }
+  write('dict.json', cards);
+}
+
+async function main() {
   console.log('Construyendo public/data…');
   const kana = buildKana();
   const themes = buildThemes();
+  await buildDict(themes);
+  for (const t of themes) write(`themes/${t.id}.json`, t);
   const kanji = buildKanji(themes);
   const g = (n: number) => kanji.filter((k) => k.grade === n && !(k.survival && k.grade > 3)).length;
   console.log(
     `Kana: ${kana.length} · Kanji: 1º ${g(1)} · 2º ${g(2)} · 3º ${g(3)} · total ${kanji.length} · Temas: ${themes.length}`,
   );
 }
-main();
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
