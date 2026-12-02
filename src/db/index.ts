@@ -8,6 +8,8 @@ import type { Mode } from '../core/pace/index.ts';
 
 export interface Attempt {
   id?: number;
+  /** clave global para sincronizar (`dispositivo:uuid`) */
+  rk?: string;
   cardId?: string;
   itemId?: string;
   exerciseType: string;
@@ -41,6 +43,8 @@ export interface WritingProgress {
 }
 
 export interface Profile {
+  /** última modificación (para fusionar entre dispositivos) */
+  updatedAt?: number;
   id: 'me';
   uiLang: Lang;
   writingGrade: Grade;
@@ -159,7 +163,7 @@ export interface Backup {
 
 /** Fechas ↔ JSON: las Date de FSRS se guardan como {"$d": iso}. */
 const enc = (_k: string, v: unknown) => v;
-function reviveDates(v: unknown): unknown {
+export function reviveDates(v: unknown): unknown {
   if (Array.isArray(v)) return v.map(reviveDates);
   if (v && typeof v === 'object') {
     const o = v as Record<string, unknown>;
@@ -168,7 +172,7 @@ function reviveDates(v: unknown): unknown {
   }
   return v;
 }
-function encodeDates(v: unknown): unknown {
+export function encodeDates(v: unknown): unknown {
   if (v instanceof Date) return { $d: v.toISOString() };
   if (Array.isArray(v)) return v.map(encodeDates);
   if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, encodeDates(x)]));
