@@ -1,0 +1,63 @@
+# Registro de decisiones y resultados de spikes
+
+> Cada decisión técnica o desviación del plan se anota aquí (y, si cambia el plan, también en `PLAN.md` §17).
+
+## Spikes de F0
+
+| # | Spike | Estado | Resultado |
+|---|---|---|---|
+| 1 | KanjiVG: parseo, cobertura de kana, `kvg:phon` | ✅ | KanjiVG **sí** cubre hiragana y katakana (`03042.svg` = あ, 3 trazos). Se parsea sin DOM (`scripts/lib/svg.ts`) y se muestrea con `svg-path-properties` a 32 puntos. `kvg:phon` da 68 familias fonéticas dentro de 1º–3º; algunas son ruido (田→細, 東→練) y se corregirán con `content/phonetic-families.yaml` cuando exista. No hace falta AnimCJK. |
+| 2 | Motor de Kantoro en un worker dentro del build | ✅ parcial | Se usa solo kuromoji + IPADIC (sin JMdict) en `public/jp-worker.js`. Arranca en **3,3 s** en Chromium de escritorio (headless). Hallazgo: si el servidor manda los `*.dat.gz` con `Content-Encoding: gzip` (vite preview, algunos CDN), kuromoji falla con «invalid file signature»; el worker trae un XHR mínimo que vuelve a comprimir si hace falta. **Pendiente:** medir memoria y tiempo en un Android de gama media. |
+| 3 | Web Speech: `maxAlternatives` y modo de una frase en Chrome Android | ⬜ | Requiere un móvil real. La app ya usa `continuous = false` y `maxAlternatives = 5`. |
+| 4 | Vosk con gramática cerrada y small-ja | ⬜ | Requiere probar vosk-browser en el móvil. Interfaz `AsrEngine` preparada. |
+| 5 | TTS: Google Cloud TTS frente a VOICEVOX | ⬜ | Sin claves en este entorno. v1 usa `speechSynthesis` ja-JP (calidad según el dispositivo). |
+| 6 | IndexedDB compartida con Kantoro | ✅ (condicionado) | IndexedDB es por **origen**, no por ruta: `luismvhv.github.io/Kantoro` y `luismvhv.github.io/KimiGo` comparten origen y pueden leerse mutuamente. Deja de valer si alguna de las dos pasa a un dominio propio (Kantoro tuvo un `CNAME` que luego se borró). Alternativa siempre válida: importar el JSON exportado. |
+
+## Decisiones
+
+### 2026-12-02 · Nombre e identidad
+La app se llama **KimiGo** (君語: «tú» + «idioma»). Paleta Japandi (washi `#F7F5F0`, sumi `#1E1E1E`, madera `#C8B6A6`) con acento yema `#E8A838`. La yema sustituye al sello 読 de Kantoro en logotipo, progreso, racha y sellos de estación. Ver `docs/branding.md`.
+
+### 2026-12-02 · Repositorio y despliegue
+Repo `luismvhv/KimiGo`. GitHub Pages con `BASE_PATH=/<repo>/` (workflow `deploy.yml`, rama `main`). En el plan gratuito, Pages exige repositorio público.
+
+### 2026-12-02 · Versiones del stack
+Vite 8, TypeScript 6, Preact 11, Vitest 5, Playwright 1.63, Dexie 4, ts-fsrs 5, Zod 4 (las vigentes a diciembre de 2026).
+
+### 2026-12-02 · Motor de Kantoro en `public/vendor/`
+El plan lo ponía en `vendor/`. Como el worker lo carga en tiempo de ejecución, tiene que servirse como estático: `public/vendor/kantoro-engine/` (18 MB, fuera del precache del service worker; se cachea al primer uso). Se copia kuromoji + IPADIC + `engine/*.js`; JMdict (16 MB) queda fuera hasta que haya pantalla de diccionario.
+
+### 2026-12-02 · Formato del japonés en el contenido
+`ja` lleva cada kanji marcado como `{base|lectura}` (p. ej. `{日本|にほん}は{初|はじ}めてです。`). Así la furigana dinámica sabe exactamente qué leer y el validador puede comprobar:
+1. que no haya kanji sin marca,
+2. que las lecturas de las marcas formen `kana`,
+3. que la lectura del analizador de Kantoro coincida; si no (日本 → にっぽん, 何 → なに), el ítem lleva `readingOverride` con el motivo.
+
+En speaking, las respuestas aceptadas incluyen también la forma escrita (con kanji), que se lee con el mismo analizador que la transcripción: si el ASR escribe 日本 y kuromoji lo lee にっぽん, no penaliza.
+
+### 2026-12-02 · Normalización del speaking
+La pronunciación sale del campo `pronunciation` de kuromoji (は partícula → ワ, ありがとう → アリガトー). Los números (cifras o kanji) se leen con `numberToKana` para que «1500円» y «千五百円» coincidan. Las equivalencias de vocal larga (おう≈おお, えい≈ええ) solo se aplican en hiragana: en katakana スペイン es ペ+イ.
+
+### 2026-12-02 · Facetas de frase
+Frase = `listen` (R2, L1) + `speak` (S1, S2, W1, W5, W3). Palabra = `recognize` (R1) + `listen` (L1) + `produce` (W2, S2).
+
+### 2026-12-02 · Etapa f) para kana
+El dictado en frase (f) está pensado para kanji. Para kana, f) es «escribe el kana que oyes» (solo audio, sin rōmaji); e) muestra el rōmaji si los ruedines están activos.
+
+### 2026-12-02 · Matcher de trazos
+Umbrales en `src/core/stroke/index.ts`. Dos ajustes respecto a la descripción del plan:
+- la razón de longitudes se mide sobre el trazo **suavizado** (el temblor del dedo inflaba la longitud de trazos cortos);
+- si un trazo encaja con el esperado pero un trazo **posterior** encaja claramente mejor (distancia < 50 %), se marca «orden incorrecto» (trazos paralelos de 三, 目…).
+Resultado en tests sintéticos (kana + 80 kanji de 1º): ≥ 95 % de aceptación con ruido/escala/traslación, ≥ 95 % de rechazo de invertidos y permutados, < 50 ms por trazo.
+
+### 2026-12-02 · Colocación
+La fórmula del plan (p = 1/(1+e^−(θ−b)), K de 0,6 a 0,2) daba un 76 % de acierto de escalón en la simulación. Con la constante de escala habitual de la TRI (D = 1,7), parada mínima de 12 ítems y estimación final EAP (prior N(0, 1,2²)) se llega a ≥ 80 %. Hay que recalibrar con datos reales: la simulación supone que el modelo es correcto.
+
+### 2026-12-02 · Margen final del ritmo
+`nuevosHoy` planifica para terminar 14 días antes de la fecha objetivo (el mes 6 ya reserva repaso total). `simulate-learner`: rápido 440 (máx. 52 repasos/día), medio 440 (91), lento 440 (130).
+
+### 2026-12-02 · Speaking en Android
+En Android no se graba en paralelo para la escucha A/B: el reconocedor del sistema necesita el micrófono en exclusiva **[VERIFICAR en el spike 3]**. En escritorio sí.
+
+### 2026-12-02 · Sin reconocimiento de voz
+Si el navegador no tiene Web Speech, las lecciones sustituyen S1/S2 por dictado (W3) y, en repasos, el ejercicio de habla ofrece autoevaluación tras escuchar (cuenta como Hard).
