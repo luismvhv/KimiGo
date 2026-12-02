@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { exportBackup, importBackup, persist, wipe } from '../../db/index.ts';
 import { boot, profile, saveProfile } from '../../app/store.ts';
 import { t } from '../../i18n/index.ts';
+import { Account } from './Account.tsx';
 import { toast } from '../shared/Toast.tsx';
 import type { Mode } from '../../core/pace/index.ts';
 
@@ -36,6 +37,7 @@ export function Settings() {
   return (
     <div class="stack">
       <h1>{t('settings.title')}</h1>
+      <Account />
       <div class="card">
         <div class="field">
           <span class="small muted" id="lang-label">

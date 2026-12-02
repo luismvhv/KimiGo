@@ -308,5 +308,17 @@
   "boot.error.text": "Ha ocurrido un error al abrir tus datos. Prueba a reintentar; si sigue igual, usa «Reparar».",
   "boot.repair": "Reparar",
   "boot.repairNote": "«Reparar» borra solo la copia en caché de la app y la vuelve a descargar. Tu progreso no se toca.",
-  "data.failed": "No se han podido cargar los datos de Fude. Comprueba la conexión y reintenta; si sigue igual, usa «Reparar»."
+  "data.failed": "No se han podido cargar los datos de Fude. Comprueba la conexión y reintenta; si sigue igual, usa «Reparar».",
+  "account.title": "Cuenta",
+  "account.intro": "Inicia sesión para guardar tu progreso en la nube y seguir en cualquier dispositivo. Es opcional: sin cuenta, todo se guarda solo en este dispositivo.",
+  "account.google": "Continuar con Google",
+  "account.syncNow": "Sincronizar ahora",
+  "account.signOut": "Cerrar sesión",
+  "account.pending": "{n} cambios por subir",
+  "account.note": "Al cerrar sesión tu progreso se queda en este dispositivo y en la nube.",
+  "account.state.idle": "Conectado",
+  "account.state.syncing": "Sincronizando…",
+  "account.state.ok": "Progreso guardado en la nube",
+  "account.state.error": "No se pudo sincronizar",
+  "account.state.offline": "Sin conexión: se subirá al volver"
 }

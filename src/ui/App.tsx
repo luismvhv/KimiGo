@@ -17,6 +17,7 @@ import type { UnitKind } from '../core/units/index.ts';
 import { ReviewSession } from './review/ReviewSession.tsx';
 import { Progress } from './progress/Progress.tsx';
 import { Settings, Credits } from './settings/Settings.tsx';
+import { SyncBadge } from './settings/Account.tsx';
 import { KanaExam } from './exams/KanaExam.tsx';
 
 const TABS: [string, string, Key][] = [
@@ -103,6 +104,7 @@ export function App() {
             </span>
           </a>
           <span class="spacer" />
+          <SyncBadge />
           <a class="icon-btn" href="#/settings" aria-label={t('nav.settings')} title={t('nav.settings')}>
             ⚙
           </a>

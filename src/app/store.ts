@@ -68,7 +68,7 @@ export async function refresh(): Promise<void> {
 }
 
 export async function saveProfile(patch: Partial<Profile>): Promise<void> {
-  const p = { ...(profile.value ?? (await getProfile())), ...patch };
+  const p = { ...(profile.value ?? (await getProfile())), ...patch, updatedAt: Date.now() };
   await db.profile.put(p);
   profile.value = p;
   if (patch.uiLang) lang.value = patch.uiLang;

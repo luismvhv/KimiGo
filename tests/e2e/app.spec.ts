@@ -330,3 +330,67 @@ test('si una pestaña antigua bloquea la base de datos, avisa y sigue sola al ce
   await old.close();
   await expect(page.getByText('El plan de hoy')).toBeVisible({ timeout: 10000 });
 });
+
+test('Cuenta: «Continuar con Google» redirige al login de Google de Supabase (PKCE) y vuelve a la app', async ({
+  page,
+}) => {
+  let authorize = '';
+  await page.route('https://frbrbxekdfloaptyyghl.supabase.co/auth/v1/authorize**', (route) => {
+    authorize = route.request().url();
+    return route.fulfill({ status: 200, contentType: 'text/html', body: '<p>login de Google</p>' });
+  });
+  await page.goto('/#/settings');
+  await expect(page.getByRole('heading', { name: 'Cuenta' })).toBeVisible();
+  await page.getByRole('button', { name: 'Continuar con Google' }).click();
+  await expect(page.getByText('login de Google')).toBeVisible();
+  const u = new URL(authorize);
+  expect(u.searchParams.get('provider')).toBe('google');
+  expect(u.searchParams.get('code_challenge')).toBeTruthy();
+  expect(u.searchParams.get('redirect_to')).toBe('http://localhost:4173/');
+});
+
+test('Cuenta: al volver del login se ve el usuario y el progreso se sube a la nube', async ({ page }) => {
+  const SB = 'https://frbrbxekdfloaptyyghl.supabase.co';
+  const pushed: { tbl: string; key: string; user_id: string }[] = [];
+  await page.route(`${SB}/auth/v1/authorize**`, (r) =>
+    r.fulfill({ status: 200, contentType: 'text/html', body: 'ok' }),
+  );
+  await page.route(`${SB}/auth/v1/token**`, (r) =>
+    r.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        access_token: 'test-token',
+        token_type: 'bearer',
+        expires_in: 3600,
+        expires_at: Math.floor(Date.now() / 1000) + 3600,
+        refresh_token: 'r',
+        user: {
+          id: '00000000-0000-0000-0000-000000000001',
+          aud: 'authenticated',
+          email: 'luis@example.com',
+          user_metadata: { full_name: 'Luis Prueba' },
+        },
+      }),
+    }),
+  );
+  await page.route(`${SB}/rest/v1/progress**`, async (r) => {
+    if (r.request().method() === 'GET') return r.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+    pushed.push(...(JSON.parse(r.request().postData() ?? '[]') as typeof pushed));
+    return r.fulfill({ status: 201, contentType: 'application/json', body: '[]' });
+  });
+  // algo de progreso local antes de iniciar sesión
+  await page.goto('/#/dojo/T01');
+  await page.getByRole('button', { name: 'Activar tema' }).click();
+  await page.goto('/#/settings');
+  await page.getByRole('button', { name: 'Continuar con Google' }).click();
+  await page.waitForURL(/authorize/);
+  // vuelta de Google con el código (el verificador PKCE está en localStorage)
+  await page.goto('/?code=test-code#/settings');
+  await expect(page.getByText('Luis Prueba')).toBeVisible();
+  await expect(page.getByText('Progreso guardado en la nube')).toBeVisible();
+  expect(page.url()).not.toContain('code=');
+  expect(pushed.some((p) => p.tbl === 'themes' && p.key === 'T01')).toBe(true);
+  expect(pushed.some((p) => p.tbl === 'profile')).toBe(true);
+  expect(pushed.every((p) => p.user_id === '00000000-0000-0000-0000-000000000001')).toBe(true);
+});

@@ -308,5 +308,17 @@
   "boot.error.text": "Something went wrong opening your data. Try again; if it persists, use «Repair».",
   "boot.repair": "Repair",
   "boot.repairNote": "«Repair» only clears the app's cached copy and downloads it again. Your progress is not touched.",
-  "data.failed": "Couldn't load Fude data. Check your connection and retry; if it persists, use «Repair»."
+  "data.failed": "Couldn't load Fude data. Check your connection and retry; if it persists, use «Repair».",
+  "account.title": "Account",
+  "account.intro": "Sign in to save your progress in the cloud and continue on any device. It's optional: without an account, everything stays on this device.",
+  "account.google": "Continue with Google",
+  "account.syncNow": "Sync now",
+  "account.signOut": "Sign out",
+  "account.pending": "{n} changes to upload",
+  "account.note": "When you sign out, your progress stays on this device and in the cloud.",
+  "account.state.idle": "Connected",
+  "account.state.syncing": "Syncing…",
+  "account.state.ok": "Progress saved in the cloud",
+  "account.state.error": "Couldn't sync",
+  "account.state.offline": "Offline: it will upload when you're back"
 }

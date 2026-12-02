@@ -354,7 +354,7 @@ Cada ítem tiene **facetas**, y cada faceta es una tarjeta FSRS:
 | Tests | Vitest (unidad) + Playwright (e2e con viewport de móvil) + validador de contenido | — |
 | Despliegue | GitHub Pages en `luismvhv.github.io/KimiGo/` (workflow `deploy.yml`) | Mismo origen que Kantoro (`luismvhv.github.io`), así que pueden compartir IndexedDB ✅ (ver decisiones) |
 
-Se descarta un backend en el MVP. La sincronización entre dispositivos queda para más adelante; sería opcional, por ejemplo con Supabase.
+Se descarta un backend en el MVP. **v0.4:** sincronización opcional entre dispositivos con Supabase (login con Google, tabla `progress` con RLS, fusión registro a registro); ver `docs/auth-setup.md`.
 
 ### 6.2 Estructura del repo
 
@@ -952,5 +952,6 @@ Lee docs/PLAN.md antes de cualquier tarea. Trabaja solo en la fase indicada (§1
 | 2026-12-02 | Colocación con constante de escala D = 1,7 y estimación final EAP | Con la fórmula literal (D = 1) la simulación daba 76 % de acierto de escalón (< 80 %) | F5 |
 | 2026-12-02 | v0.2 (feedback de Luis): cada lección se divide en una ruta de **unidades de ≤ 10 preguntas** por tipo (語 vocabulario · 聴 listening · 読 frases · 話 speaking); se supera con < 3 fallos de 10 y se desbloquean en orden. 1 pista por pregunta, explicación de cada error, rōmaji opcional en Dōjō, grafías necesarias enlazadas con Fude y pantalla de vocabulario con ficha de Kantoro | 34 preguntas por lección era demasiado para sesiones cortas; ver el avance y saber por qué fallas motiva más | F3 |
 | 2026-12-02 | v0.3 (feedback de Luis): Fude se aprende **por grupos** (filas del 五十音 con 濁音, 半濁音 y 小さい字; kanji de 1º por temas y de 2º–3º por radical). Cada grafo: **Conoce** (origen, significado, usos) → **Traza** (ver, calcar trazo a trazo, dibujarlo entero sin guía con % de parecido ≥ 75 %). Al final, **Practica** con palabras: falta el grafo (elegir y dibujar), leer, decir en voz alta y reconocer al oído. 空書き también se corrige con % | El kanji es el núcleo de la app: hace falta un proceso de aprendizaje, no solo trazar | F2 |
+| 2026-12-02 | v0.4: cuenta opcional con Google y progreso en la nube con Supabase | Guardar el progreso y usar la app en varios dispositivos | — |
 | 2026-12-02 | Los nuevos se planifican para acabar 14 días antes del objetivo | Con el margen, el aprendiz medio y el lento llegan a 440; sin él, el medio se quedaba en 437 | F4 |
 | | | | |

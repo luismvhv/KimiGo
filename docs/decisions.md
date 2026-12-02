@@ -94,3 +94,11 @@ Si el navegador no tiene Web Speech, las lecciones sustituyen S1/S2 por dictado 
 **Causa.** GitHub Pages tenía activos dos publicadores: el workflow `deploy.yml` (app compilada) y el antiguo «Deploy from a branch» (`main` tal cual, sin compilar). En cada push ganaba el último en terminar; cuando era el segundo, la web servía el código fuente, donde `data/groups.json` no existe. El móvil seguía abriendo la app gracias al service worker, pero los datos nuevos daban 404.
 
 **Arreglo.** En Settings → Pages → Source hay que elegir **GitHub Actions** (solo el propietario puede hacerlo). Además: todos los JSON ligeros de `data/` van al precache (la app funciona sin conexión y no depende de la red para ellos) y Fude muestra un aviso con Reintentar/Reparar si no carga sus datos, en vez de quedarse vacío.
+
+### 2026-12-02 · v0.4: cuenta con Google y progreso en la nube (Supabase)
+- **Elección (de Luis):** Supabase frente a Google Drive appDataFolder, y cuenta **opcional**. El plan (§6.1) ya preveía Supabase para la sincronización.
+- Proyecto `kimigo` (eu-west-3). Una sola tabla `progress (user_id, tbl, key, data jsonb, updated_at)` con RLS por usuario: guarda cada registro de IndexedDB tal cual, así que el esquema local puede evolucionar sin migraciones en el servidor. `updated_at` lo pone un trigger y sirve de cursor incremental.
+- Fusión registro a registro sin perder progreso (ver `docs/auth-setup.md`). Los intentos llevan una clave global `dispositivo:uuid` (sin subir la versión de la base de datos local, para no repetir el bloqueo de la v0.3).
+- El cliente de Supabase se carga de forma diferida (57 kB gzip) solo si hay sesión o se vuelve del login.
+- Configuración de Google OAuth y URLs de vuelta: `docs/auth-setup.md` (pasos manuales del propietario).
+- Tests: fusión (unidad), dos dispositivos contra una nube en memoria, y e2e del login (redirección PKCE, canje del código simulado y primera subida con la API REST interceptada).

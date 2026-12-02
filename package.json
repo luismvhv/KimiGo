@@ -1,7 +1,7 @@
 {
   "name": "kimigo",
   "private": true,
-  "version": "0.3.2",
+  "version": "0.4.0",
   "type": "module",
   "description": "KimiGo 君語 — tu propia academia de japonés",
   "scripts": {
@@ -24,6 +24,7 @@
   },
   "dependencies": {
     "@preact/signals": "^2.11.4",
+    "@supabase/supabase-js": "^2.120.0",
     "dexie": "^4.4.7",
     "preact": "^11.2.0",
     "ts-fsrs": "^5.4.2",
