@@ -1,0 +1,95 @@
+import { route } from './shared/router.ts';
+import { ready } from '../app/store.ts';
+import { t, type Key } from '../i18n/index.ts';
+import { LogoMark, Wordmark } from './shared/Logo.tsx';
+import { ToastHost } from './shared/Toast.tsx';
+import { Today } from './today/Today.tsx';
+import { FudeHome } from './fude/FudeHome.tsx';
+import { CharPage } from './fude/CharPage.tsx';
+import { Unpitsu } from './fude/Unpitsu.tsx';
+import { DojoHome } from './dojo/DojoHome.tsx';
+import { ThemePage } from './dojo/ThemePage.tsx';
+import { LessonPage } from './dojo/LessonPage.tsx';
+import { ReviewSession } from './review/ReviewSession.tsx';
+import { Progress } from './progress/Progress.tsx';
+import { Settings, Credits } from './settings/Settings.tsx';
+import { KanaExam } from './exams/KanaExam.tsx';
+
+const TABS: [string, string, Key][] = [
+  ['/', '今', 'nav.today'],
+  ['/fude', '筆', 'nav.fude'],
+  ['/dojo', '道', 'nav.dojo'],
+  ['/review', '復', 'nav.review'],
+  ['/progress', '歩', 'nav.progress'],
+];
+
+function Screen({ path }: { path: string }) {
+  const seg = path.split('/').filter(Boolean).map(decodeURIComponent);
+  switch (seg[0]) {
+    case undefined:
+      return <Today />;
+    case 'fude':
+      if (seg[1] === 'c' && seg[2]) return <CharPage char={seg[2]} />;
+      if (seg[1] === 'air' && seg[2]) return <CharPage char={seg[2]} air />;
+      if (seg[1] === 'unpitsu') return <Unpitsu />;
+      return <FudeHome />;
+    case 'dojo':
+      if (seg[1] && seg[2]) return <LessonPage theme={seg[1]} lesson={seg[2]} />;
+      if (seg[1]) return <ThemePage id={seg[1]} />;
+      return <DojoHome />;
+    case 'review':
+      return <ReviewSession />;
+    case 'progress':
+      return <Progress />;
+    case 'settings':
+      return <Settings />;
+    case 'credits':
+      return <Credits />;
+    case 'exam':
+      return <KanaExam />;
+    default:
+      return <Today />;
+  }
+}
+
+/** Pantallas a pantalla completa (sin barra de pestañas). */
+const immersive = (p: string) => /^\/(review|exam)|^\/dojo\/[^/]+\/[^/]+/.test(p);
+
+export function App() {
+  const path = route.value;
+  const tabOf = '/' + (path.split('/')[1] ?? '');
+  return (
+    <div class="app">
+      {!immersive(path) && (
+        <header class="topbar">
+          <a class="logo" href="#/">
+            <LogoMark />
+            <span>
+              <Wordmark /> <small class="brush">君語</small>
+            </span>
+          </a>
+          <span class="spacer" />
+          <a class="icon-btn" href="#/settings" aria-label={t('nav.settings')} title={t('nav.settings')}>
+            ⚙
+          </a>
+        </header>
+      )}
+      <main>{ready.value ? <Screen path={path} /> : <p class="muted">{t('common.loading')}</p>}</main>
+      {!immersive(path) && (
+        <footer class="tabbar">
+          <nav aria-label="KimiGo">
+            {TABS.map(([href, k, key]) => (
+              <a key={href} href={`#${href}`} aria-current={tabOf === href ? 'page' : undefined}>
+                <span class="k" aria-hidden="true">
+                  {k}
+                </span>
+                {t(key)}
+              </a>
+            ))}
+          </nav>
+        </footer>
+      )}
+      <ToastHost />
+    </div>
+  );
+}

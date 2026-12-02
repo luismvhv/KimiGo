@@ -1,0 +1,193 @@
+/**
+ * Estado persistente local-first (PLAN §6.1) con Dexie sobre IndexedDB, y copias JSON.
+ */
+import Dexie, { type EntityTable } from 'dexie';
+import type { CardRow } from '../core/srs/index.ts';
+import type { Gloss, Grade, Lang, Skill, Star } from '../core/content/schema.ts';
+import type { Mode } from '../core/pace/index.ts';
+
+export interface Attempt {
+  id?: number;
+  cardId?: string;
+  itemId?: string;
+  exerciseType: string;
+  skill: Skill;
+  correct: boolean;
+  score: number;
+  ms: number;
+  hints: number;
+  at: number;
+  detail?: unknown;
+}
+
+export interface ThemeProgress {
+  theme: string;
+  active: boolean;
+  star: Star;
+  lessonsDone: string[];
+  examPassed: Star[];
+  lastTouched: number;
+}
+
+/** Etapa de escritura de cada carácter (a–f) y si ya entró en el SRS. */
+export interface WritingProgress {
+  char: string;
+  stage: 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'done';
+  fails: number;
+  updated: number;
+}
+
+export interface Profile {
+  id: 'me';
+  uiLang: Lang;
+  writingGrade: Grade;
+  dailyMinutes: number;
+  mode: Mode;
+  startDate: string;
+  targetDate: string;
+  targets: { kanjiRead: number; kanjiWrite: number; words: number };
+  asrEngine: 'webspeech' | 'cloud' | 'vosk';
+  romajiTrainingWheels: boolean;
+  kanaExamPassed: boolean;
+  kanaExamLastFail?: number;
+  studyDaysPerWeek: number;
+  placementDone: boolean;
+  /** protector de racha disponible esta semana */
+  streakShieldWeek?: string;
+}
+
+export interface DayLog {
+  date: string; // YYYY-MM-DD
+  minutes: number;
+  reviews: number;
+  newItems: number;
+}
+
+export interface Mnemonic {
+  itemId: string;
+  text: Gloss | string;
+}
+
+export class KimiGoDB extends Dexie {
+  cards!: EntityTable<CardRow, 'id'>;
+  attempts!: EntityTable<Attempt, 'id'>;
+  themes!: EntityTable<ThemeProgress, 'theme'>;
+  writing!: EntityTable<WritingProgress, 'char'>;
+  profile!: EntityTable<Profile, 'id'>;
+  days!: EntityTable<DayLog, 'date'>;
+  mnemonics!: EntityTable<Mnemonic, 'itemId'>;
+
+  constructor(name = 'kimigo') {
+    super(name);
+    this.version(1).stores({
+      cards: 'id, itemId, facet, deck, fsrs.due, leech',
+      attempts: '++id, cardId, itemId, exerciseType, skill, at',
+      themes: 'theme, active',
+      writing: 'char, stage',
+      profile: 'id',
+      days: 'date',
+      mnemonics: 'itemId',
+    });
+  }
+}
+
+export const db = new KimiGoDB();
+
+export function defaultProfile(now = new Date()): Profile {
+  const target = new Date(now);
+  target.setMonth(target.getMonth() + 6);
+  return {
+    id: 'me',
+    uiLang: navigator.language?.startsWith('en') ? 'en' : 'es',
+    writingGrade: 0,
+    dailyMinutes: 60,
+    mode: 'normal',
+    startDate: now.toISOString().slice(0, 10),
+    targetDate: target.toISOString().slice(0, 10),
+    targets: { kanjiRead: 440, kanjiWrite: 240, words: 1300 },
+    asrEngine: 'webspeech',
+    romajiTrainingWheels: true,
+    kanaExamPassed: false,
+    studyDaysPerWeek: 6,
+    placementDone: false,
+  };
+}
+
+export async function getProfile(d: KimiGoDB = db): Promise<Profile> {
+  const p = await d.profile.get('me');
+  if (p) return p;
+  const fresh = defaultProfile();
+  await d.profile.put(fresh);
+  return fresh;
+}
+
+// ── Copias (PLAN §6.1, §13) ─────────────────────────────────────────────────
+
+const TABLES = ['cards', 'attempts', 'themes', 'writing', 'profile', 'days', 'mnemonics'] as const;
+type TableName = (typeof TABLES)[number];
+
+export interface Backup {
+  app: 'kimigo';
+  schema: 1;
+  exportedAt: string;
+  tables: Record<TableName, unknown[]>;
+}
+
+/** Fechas ↔ JSON: las Date de FSRS se guardan como {"$d": iso}. */
+const enc = (_k: string, v: unknown) => v;
+function reviveDates(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(reviveDates);
+  if (v && typeof v === 'object') {
+    const o = v as Record<string, unknown>;
+    if (typeof o.$d === 'string' && Object.keys(o).length === 1) return new Date(o.$d);
+    return Object.fromEntries(Object.entries(o).map(([k, x]) => [k, reviveDates(x)]));
+  }
+  return v;
+}
+function encodeDates(v: unknown): unknown {
+  if (v instanceof Date) return { $d: v.toISOString() };
+  if (Array.isArray(v)) return v.map(encodeDates);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, encodeDates(x)]));
+  return v;
+}
+
+export async function exportBackup(d: KimiGoDB = db): Promise<string> {
+  const tables = {} as Record<TableName, unknown[]>;
+  for (const t of TABLES) tables[t] = (await d.table(t).toArray()).map(encodeDates);
+  const b: Backup = { app: 'kimigo', schema: 1, exportedAt: new Date().toISOString(), tables };
+  return JSON.stringify(b, enc);
+}
+
+export async function importBackup(json: string, d: KimiGoDB = db): Promise<void> {
+  const b = JSON.parse(json) as Backup;
+  if (b.app !== 'kimigo' || b.schema !== 1) throw new Error('backup no reconocido');
+  await d.transaction(
+    'rw',
+    TABLES.map((t) => d.table(t)),
+    async () => {
+      for (const t of TABLES) {
+        await d.table(t).clear();
+        await d.table(t).bulkPut((b.tables[t] ?? []).map(reviveDates));
+      }
+    },
+  );
+}
+
+export async function wipe(d: KimiGoDB = db): Promise<void> {
+  await d.transaction(
+    'rw',
+    TABLES.map((t) => d.table(t)),
+    async () => {
+      for (const t of TABLES) await d.table(t).clear();
+    },
+  );
+}
+
+/** Pide al navegador que no borre IndexedDB. */
+export async function persist(): Promise<boolean> {
+  try {
+    return (await navigator.storage?.persist?.()) ?? false;
+  } catch {
+    return false;
+  }
+}
