@@ -1,0 +1,8 @@
+id: T18
+title: { es: "Leer el entorno", en: "Reading your surroundings" }
+ja: 標識・メニュー
+emoji: "🪧"
+station: { ja: 福岡, name: { es: Fukuoka, en: Fukuoka } }
+canDo:
+  - { es: "Leer carteles", en: "Read signs" }
+  - { es: "Leer menús", en: "Read menus" }

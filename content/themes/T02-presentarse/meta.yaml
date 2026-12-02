@@ -1,0 +1,9 @@
+id: T02
+title: { es: "Presentarse", en: "Introducing yourself" }
+ja: 自己紹介
+emoji: "🪪"
+station: { ja: 浅草, name: { es: Asakusa, en: Asakusa } }
+canDo:
+  - { es: "Decir tu nombre y país", en: "Say your name and country" }
+  - { es: "Hablar de tu trabajo o estudios", en: "Talk about your job or studies" }
+  - { es: "Explicar por qué viajas", en: "Explain why you travel" }

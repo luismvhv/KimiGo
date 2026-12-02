@@ -1,0 +1,9 @@
+id: T09
+title: { es: "Konbini y compras", en: "Konbini and shopping" }
+ja: 買い物
+emoji: "🏪"
+station: { ja: 金沢, name: { es: Kanazawa, en: Kanazawa } }
+canDo:
+  - { es: "Pagar en el konbini", en: "Pay at the konbini" }
+  - { es: "Pedir tax-free", en: "Ask for tax-free" }
+  - { es: "Probarse ropa", en: "Try on clothes" }

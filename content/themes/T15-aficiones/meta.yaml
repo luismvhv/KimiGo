@@ -1,0 +1,7 @@
+id: T15
+title: { es: "Aficiones y gustos", en: "Hobbies and tastes" }
+ja: 趣味
+emoji: "🎌"
+station: { ja: 姫路, name: { es: Himeji, en: Himeji } }
+canDo:
+  - { es: "Hablar de lo que te gusta", en: "Talk about what you like" }

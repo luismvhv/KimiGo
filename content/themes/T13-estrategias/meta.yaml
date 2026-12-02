@@ -1,0 +1,9 @@
+id: T13
+title: { es: "Estrategias de comunicación", en: "Communication strategies" }
+ja: 会話のストラテジー
+emoji: "💬"
+station: { ja: 上野, name: { es: Ueno, en: Ueno } }
+canDo:
+  - { es: "Decir que no entiendes", en: "Say you don't understand" }
+  - { es: "Pedir que repitan", en: "Ask to repeat" }
+  - { es: "Preguntar cómo se dice algo", en: "Ask how to say something" }

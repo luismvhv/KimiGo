@@ -1,0 +1,8 @@
+id: T16
+title: { es: "Keigo de servicio", en: "Service keigo" }
+ja: 接客敬語
+emoji: "🛎️"
+station: { ja: 広島, name: { es: Hiroshima, en: Hiroshima } }
+canDo:
+  - { es: "Entender lo que dice el personal", en: "Understand staff" }
+  - { es: "Responder sencillo", en: "Reply simply" }

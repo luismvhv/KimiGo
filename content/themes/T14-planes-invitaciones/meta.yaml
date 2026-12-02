@@ -1,0 +1,8 @@
+id: T14
+title: { es: "Planes e invitaciones", en: "Plans and invitations" }
+ja: 誘う
+emoji: "🍻"
+station: { ja: 神戸, name: { es: Kobe, en: Kobe } }
+canDo:
+  - { es: "Invitar", en: "Invite" }
+  - { es: "Aceptar o rechazar con tacto", en: "Accept or decline politely" }

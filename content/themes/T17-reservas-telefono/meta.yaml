@@ -1,0 +1,8 @@
+id: T17
+title: { es: "Reservas y teléfono", en: "Reservations and phone" }
+ja: 予約・電話
+emoji: "📞"
+station: { ja: 宮島, name: { es: Miyajima, en: Miyajima } }
+canDo:
+  - { es: "Reservar", en: "Make a reservation" }
+  - { es: "Cambiar o cancelar", en: "Change or cancel" }

@@ -1,0 +1,9 @@
+id: T01
+title: { es: "Saludos y cortesía", en: "Greetings and courtesy" }
+ja: 挨拶
+emoji: "🙇"
+station: { ja: 東京, name: { es: Tokio, en: Tokyo } }
+canDo:
+  - { es: "Saludar según la hora", en: "Greet according to the time of day" }
+  - { es: "Agradecer y disculparse", en: "Thank and apologize" }
+  - { es: "Despedirse", en: "Say goodbye" }

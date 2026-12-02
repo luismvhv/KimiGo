@@ -1,0 +1,9 @@
+id: T07
+title: { es: "Alojamiento", en: "Accommodation" }
+ja: 宿泊
+emoji: "🏨"
+station: { ja: 箱根, name: { es: Hakone, en: Hakone } }
+canDo:
+  - { es: "Hacer el check-in", en: "Check in" }
+  - { es: "Resolver problemas en la habitación", en: "Solve room problems" }
+  - { es: "Usar el onsen", en: "Use the onsen" }

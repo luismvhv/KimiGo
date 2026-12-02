@@ -1,0 +1,9 @@
+id: T05
+title: { es: "Transporte", en: "Transport" }
+ja: 交通
+emoji: "🚄"
+station: { ja: 横浜, name: { es: Yokohama, en: Yokohama } }
+canDo:
+  - { es: "Comprar billetes", en: "Buy tickets" }
+  - { es: "Encontrar el andén", en: "Find the platform" }
+  - { es: "Hacer transbordos", en: "Change trains" }

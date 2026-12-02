@@ -1,0 +1,8 @@
+id: T10
+title: { es: "Turismo y cultura", en: "Sightseeing and culture" }
+ja: 観光
+emoji: "⛩️"
+station: { ja: 京都, name: { es: Kioto, en: Kyoto } }
+canDo:
+  - { es: "Comprar entradas", en: "Buy entrance tickets" }
+  - { es: "Preguntar si se puede fotografiar", en: "Ask if photos are allowed" }

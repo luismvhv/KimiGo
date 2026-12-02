@@ -1,0 +1,8 @@
+id: T06
+title: { es: "Direcciones", en: "Directions" }
+ja: 道案内
+emoji: "🧭"
+station: { ja: 鎌倉, name: { es: Kamakura, en: Kamakura } }
+canDo:
+  - { es: "Preguntar dónde está algo", en: "Ask where something is" }
+  - { es: "Entender indicaciones", en: "Understand directions" }

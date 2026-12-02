@@ -1,0 +1,96 @@
+# Mnemotecnias de kana (ES/EN). El usuario puede escribir la suya en la app; la suya pesa más.
+# review: pending
+hira:
+  あ: { es: "Una «a»ntena con una cruz y un lazo: ¡aaah!", en: "An «a»ntenna with a cross and a loop: aaah!" }
+  い: { es: "Dos palitos juntos, como dos «i» en «iii».", en: "Two sticks side by side: «ee» like two eels." }
+  う: { es: "Una oreja (uh?) con un rabillo arriba.", en: "An ear with a tick on top: «oo», what?" }
+  え: { es: "Un pájaro exótico: «eh» que se escapa.", en: "An exotic bird: «eh», it's flying away." }
+  お: { es: "Un golfista con un lazo: «oh», ¡hoyo en uno!", en: "A golfer with a loop: «oh», hole in one!" }
+  か: { es: "Una «ka»ta de karate: brazo y espada.", en: "A «ka»rate chop: arm plus blade." }
+  き: { es: "Una llave (key) con dos dientes.", en: "A «key» with two teeth." }
+  く: { es: "El pico de un cuco: «ku-ku».", en: "A cuckoo's beak: «coo-coo»." }
+  け: { es: "Una «ke»ga (keg) con un barril al lado.", en: "A «ke»g next to a barrel." }
+  こ: { es: "Dos líneas como dos «co»checitos aparcados.", en: "Two «co»-workers lying side by side." }
+  さ: { es: "Una cara sonriente con «sa»mbrero.", en: "A smiling face with a «sa»mbrero." }
+  し: { es: "Un anzuelo: «shi», ¡pica!", en: "A fishing hook: «shee»p on the line." }
+  す: { es: "Un columpio: «su»be y baja.", en: "A swing: «su»per fun." }
+  せ: { es: "Una boca abierta diciendo «se».", en: "A mouth saying «say»." }
+  そ: { es: "Un zigzag: «so»plo de viento.", en: "A zigzag: «so» windy." }
+  た: { es: "Las letras «t» y «a» juntas: ta.", en: "The letters «t» and «a» together: ta." }
+  ち: { es: "Una «chi»ca con la barbilla alta.", en: "A «chee»rleader with a high chin." }
+  つ: { es: "Una ola de «tsu»nami.", en: "A «tsu»nami wave." }
+  て: { es: "Una «te» (mano) que saluda.", en: "A hand saying «te», hi!" }
+  と: { es: "Un dedo del pie (toe) con una astilla.", en: "A «toe» with a splinter." }
+  な: { es: "Una monja (nun) rezando junto a la cruz.", en: "A «nu»n praying by a cross." }
+  に: { es: "Una rodilla (knee) al lado de dos rayas: «ni».", en: "A «knee» next to two lines." }
+  ぬ: { es: "Fideos (noodles) enredados con un lazo.", en: "Tangled «noo»dles with a loop." }
+  ね: { es: "Un gato (neko) enroscado con su cola.", en: "A curled cat (neko) and its tail." }
+  の: { es: "Una señal de prohibido: «no».", en: "A «no» sign." }
+  は: { es: "«H» + «a»: ha, ¡ja ja!", en: "«H» + «a»: ha ha!" }
+  ひ: { es: "Una sonrisa: «hi hi hi».", en: "A big grin: «hee hee»." }
+  ふ: { es: "Monte Fuji con nubes: «fu».", en: "Mount «Fu»ji with clouds." }
+  へ: { es: "Una montaña pequeña: «he», ¡arriba!", en: "A small hill: «hey», up we go!" }
+  ほ: { es: "Una «ho»rquilla con dos dientes.", en: "A «ho»e with two prongs." }
+  ま: { es: "Una «ma»má con lazo en el pelo.", en: "A «ma»ma with a hair bow." }
+  み: { es: "El número 21: «mi» cumpleaños.", en: "Number 21: «me» birthday." }
+  む: { es: "Una vaca: «mu».", en: "A cow: «moo»." }
+  め: { es: "Un ojo (me) con su pestaña.", en: "An eye (me) with its lash." }
+  も: { es: "Un anzuelo con «mo»re cebo.", en: "A hook with «mo»re bait." }
+  や: { es: "Un yak con cuernos: «ya».", en: "A «ya»k with horns." }
+  ゆ: { es: "Un pez «yu» nadando en U.", en: "A fish swimming in a «U»." }
+  よ: { es: "Un yo-yo colgando: «yo».", en: "A «yo»-yo hanging." }
+  ら: { es: "Un «ra»pero con gorra.", en: "A «ra»pper with a cap." }
+  り: { es: "Dos ríos (rivers) que caen: «ri».", en: "Two «ri»vers falling." }
+  る: { es: "Una «ru»leta con el lazo al final.", en: "A «roo»p with a loop at the end." }
+  れ: { es: "Una «re»gla rota con un brazo.", en: "A «ray» of light around a post." }
+  ろ: { es: "Un «ro»ad (camino) sin lazo final.", en: "A «ro»ad, no loop at the end." }
+  わ: { es: "Un «wa»tusi bailando sin lazo.", en: "A swan («wa»n) without a loop." }
+  を: { es: "Un hombre («wo»man) con espada. Se lee «o».", en: "A «wo»rrior with a sword. Read «o»." }
+  ん: { es: "Una «n» minúscula cursiva.", en: "A cursive lowercase «n»." }
+kata:
+  ア: { es: "Una «a»cha de hacha.", en: "An «a»xe." }
+  イ: { es: "Un «i»ndividuo de lado, como 人.", en: "An «ea»sel leaning." }
+  ウ: { es: "Como う, con techo: «u».", en: "Like う, with a roof." }
+  エ: { es: "Una viga en I: «e»structura.", en: "An I-beam: «e»levator." }
+  オ: { es: "Un «o»pera con bastón.", en: "An «o»pera singer's cane." }
+  カ: { es: "Igual que か sin el punto.", en: "Like か without the dot." }
+  キ: { es: "Una llave (key) de dos dientes, recta.", en: "A straight «key»." }
+  ク: { es: "Un pico (ku) anguloso.", en: "A «coo»king pot edge." }
+  ケ: { es: "Una «K» inclinada.", en: "A leaning «K»." }
+  コ: { es: "Una esquina, como こ cerrada.", en: "A corner: こ closed." }
+  サ: { es: "Un «sa»ble de dos puntas.", en: "A «sa»ber with two points." }
+  シ: { es: "Ella (she) sonríe; los trazos suben.", en: "«She» smiles; strokes go up." }
+  ス: { es: "Un «su»shi en el palillo.", en: "«Su»shi on a chopstick." }
+  セ: { es: "Como せ, recta.", en: "Like せ, but straight." }
+  ソ: { es: "Coser (sew); los trazos bajan.", en: "«Sew»; strokes go down." }
+  タ: { es: "Una «ta» con techo inclinado.", en: "A «ta»ble with a slant." }
+  チ: { es: "Un «chi»co con brazos abiertos.", en: "A «chee»rleader with open arms." }
+  ツ: { es: "«Tsu»: los trazos caen como ola.", en: "«Tsu»: strokes fall like a wave." }
+  テ: { es: "Una «te»le con antena.", en: "A «te»levision antenna." }
+  ト: { es: "Un tótem: «to».", en: "A «to»tem pole." }
+  ナ: { es: "Una cruz con «na»varja.", en: "A «na»il with a bent tip." }
+  ニ: { es: "Dos rodillas (knee): «ni».", en: "Two «knee»s." }
+  ヌ: { es: "Unos «nu»dillos cruzados.", en: "«Noo»dles with chopsticks." }
+  ネ: { es: "Un «ne»ktar en el altar.", en: "A «ne»cktie on a post." }
+  ノ: { es: "Una sola barra: «no».", en: "A single slash: «no»." }
+  ハ: { es: "Dos barras abiertas: «ha», risa.", en: "Two strokes apart: «ha»!" }
+  ヒ: { es: "Un tacón (heel): «hi».", en: "A «hee»l." }
+  フ: { es: "Un gancho: «fu».", en: "A hook: «foo»." }
+  ヘ: { es: "Igual que へ.", en: "Same as へ." }
+  ホ: { es: "Una cruz con pies: «ho»spital.", en: "A cross with feet: «ho»spital." }
+  マ: { es: "Una «ma»ma con delantal.", en: "A «ma»ma's apron." }
+  ミ: { es: "Tres rayas, como 三: «mi».", en: "Three lines, like 三: «me»." }
+  ム: { es: "Una vaca que muge: «mu».", en: "A «moo»ing cow face." }
+  メ: { es: "Una equis: marca «me».", en: "An X: mark «me»." }
+  モ: { es: "Como も, pero recta.", en: "Like も, but straight." }
+  ヤ: { es: "Un «ya»k estilizado.", en: "A stylized «ya»k." }
+  ユ: { es: "Una «U» de lado.", en: "A sideways «U»." }
+  ヨ: { es: "Una «yo»-tenedor de tres puntas.", en: "A three-pronged «yo» fork." }
+  ラ: { es: "Un «ra»yo con techo.", en: "A «ra»y with a lid." }
+  リ: { es: "Como り, recta.", en: "Like り, but straight." }
+  ル: { es: "Dos piernas: «ru»n.", en: "Two legs: «ru»n." }
+  レ: { es: "Una «le»tra L inclinada: re.", en: "A slanted L: «re»." }
+  ロ: { es: "Un cuadrado: «ro»ca.", en: "A square «ro»ck." }
+  ワ: { es: "Una «wa»nna (bañera).", en: "A «wa»ter tub." }
+  ヲ: { es: "Como ワ con una barra. Se lee «o».", en: "Like ワ with a bar. Read «o»." }
+  ン: { es: "Como ソ, pero el trazo sube: «n».", en: "Like ソ, but the stroke rises: «n»." }

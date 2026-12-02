@@ -1,0 +1,9 @@
+id: T12
+title: { es: "Salud y emergencias", en: "Health and emergencies" }
+ja: 緊急
+emoji: "🚑"
+station: { ja: 大阪, name: { es: Osaka, en: Osaka } }
+canDo:
+  - { es: "Explicar síntomas", en: "Describe symptoms" }
+  - { es: "Pedir ayuda", en: "Ask for help" }
+  - { es: "Denunciar una pérdida", en: "Report a lost item" }

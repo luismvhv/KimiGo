@@ -1,0 +1,7 @@
+id: T11
+title: { es: "Tiempo y estaciones", en: "Weather and seasons" }
+ja: 天気・季節
+emoji: "🌸"
+station: { ja: 奈良, name: { es: Nara, en: Nara } }
+canDo:
+  - { es: "Charlar sobre el tiempo", en: "Small talk about the weather" }

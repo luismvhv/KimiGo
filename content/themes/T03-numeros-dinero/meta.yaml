@@ -1,0 +1,9 @@
+id: T03
+title: { es: "Números, dinero y contadores", en: "Numbers, money and counters" }
+ja: 数とお金
+emoji: "💴"
+station: { ja: 秋葉原, name: { es: Akihabara, en: Akihabara } }
+canDo:
+  - { es: "Entender precios", en: "Understand prices" }
+  - { es: "Pedir cantidades", en: "Ask for quantities" }
+  - { es: "Usar contadores básicos", en: "Use basic counters" }
