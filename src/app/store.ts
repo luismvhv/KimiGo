@@ -21,12 +21,35 @@ export const days = signal<DayLog[]>([]);
 export const ready = signal(false);
 export const groupProgress = signal<Map<string, GroupProgress>>(new Map());
 
+/** Problema al arrancar: base de datos bloqueada por otra pestaña o error inesperado. */
+export const bootProblem = signal<{ kind: 'blocked' | 'error'; message?: string } | undefined>(undefined);
+
 export async function boot(): Promise<void> {
-  const p = await getProfile();
-  profile.value = p;
-  lang.value = p.uiLang;
-  await refresh();
-  ready.value = true;
+  // Otra pestaña (a menudo dormida en segundo plano) con una versión anterior mantiene abierta la
+  // base de datos: se avisa y la app sigue sola en cuanto se libere.
+  db.on('blocked', () => {
+    if (!ready.value) bootProblem.value = { kind: 'blocked' };
+  });
+  try {
+    const p = await getProfile();
+    profile.value = p;
+    lang.value = p.uiLang;
+    await refresh();
+    bootProblem.value = undefined;
+    ready.value = true;
+  } catch (e) {
+    bootProblem.value = { kind: 'error', message: String((e as Error)?.message ?? e) };
+  }
+}
+
+/** Reparar: quita el service worker y la caché de la app (no toca el progreso) y recarga. */
+export async function repairApp(): Promise<void> {
+  try {
+    for (const r of (await navigator.serviceWorker?.getRegistrations?.()) ?? []) await r.unregister();
+    for (const k of (await caches?.keys?.()) ?? []) await caches.delete(k);
+  } finally {
+    location.reload();
+  }
 }
 
 export async function refresh(): Promise<void> {

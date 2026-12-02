@@ -301,5 +301,11 @@
   "graph.etymology": "{text}",
   "graph.phonosemantic": "Es fono-semántico: {sem} ({semName}) aporta el significado y {phon} ({phonName}) aporta el sonido, por eso se lee {on}.",
   "graph.compound": "Se forma con {parts} ({names}): el significado sale de combinar sus partes.",
-  "graph.pictograph": "Es un pictograma: un dibujo simplificado de lo que significa."
+  "graph.pictograph": "Es un pictograma: un dibujo simplificado de lo que significa.",
+  "boot.blocked.title": "Hay otra pestaña de KimiGo abierta",
+  "boot.blocked.text": "Una pestaña antigua de KimiGo (quizá dormida en segundo plano) tiene abiertos tus datos y no deja actualizarlos. Cierra las demás pestañas de KimiGo: esta seguirá sola en cuanto lo hagas.",
+  "boot.error.title": "KimiGo no ha podido arrancar",
+  "boot.error.text": "Ha ocurrido un error al abrir tus datos. Prueba a reintentar; si sigue igual, usa «Reparar».",
+  "boot.repair": "Reparar",
+  "boot.repairNote": "«Reparar» borra solo la copia en caché de la app y la vuelve a descargar. Tu progreso no se toca."
 }

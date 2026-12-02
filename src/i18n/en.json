@@ -301,5 +301,11 @@
   "graph.etymology": "{text}",
   "graph.phonosemantic": "It's phono-semantic: {sem} ({semName}) gives the meaning and {phon} ({phonName}) gives the sound, so it's read {on}.",
   "graph.compound": "It's built from {parts} ({names}): its meaning comes from combining the parts.",
-  "graph.pictograph": "It's a pictograph: a simplified drawing of what it means."
+  "graph.pictograph": "It's a pictograph: a simplified drawing of what it means.",
+  "boot.blocked.title": "Another KimiGo tab is open",
+  "boot.blocked.text": "An old KimiGo tab (maybe asleep in the background) has your data open and won't let it update. Close the other KimiGo tabs: this one will continue on its own as soon as you do.",
+  "boot.error.title": "KimiGo couldn't start",
+  "boot.error.text": "Something went wrong opening your data. Try again; if it persists, use «Repair».",
+  "boot.repair": "Repair",
+  "boot.repairNote": "«Repair» only clears the app's cached copy and downloads it again. Your progress is not touched."
 }

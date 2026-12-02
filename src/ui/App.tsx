@@ -1,5 +1,5 @@
 import { route } from './shared/router.ts';
-import { ready } from '../app/store.ts';
+import { bootProblem, ready, repairApp } from '../app/store.ts';
 import { t, type Key } from '../i18n/index.ts';
 import { LogoMark, Wordmark } from './shared/Logo.tsx';
 import { ToastHost } from './shared/Toast.tsx';
@@ -60,6 +60,32 @@ function Screen({ path }: { path: string }) {
   }
 }
 
+/** Arranque: «Cargando…» y, si algo lo impide, qué pasa y cómo arreglarlo. */
+function Booting() {
+  const pb = bootProblem.value;
+  if (!pb) return <p class="muted">{t('common.loading')}</p>;
+  return (
+    <div class="card stack" role="alert">
+      <h2 style={{ marginTop: 0 }}>{t(pb.kind === 'blocked' ? 'boot.blocked.title' : 'boot.error.title')}</h2>
+      <p>{t(pb.kind === 'blocked' ? 'boot.blocked.text' : 'boot.error.text')}</p>
+      {pb.message && (
+        <pre class="small muted" style={{ whiteSpace: 'pre-wrap' }}>
+          {pb.message}
+        </pre>
+      )}
+      <div class="row">
+        <button class="btn" onClick={() => location.reload()}>
+          {t('common.retry')}
+        </button>
+        <button class="btn ghost" onClick={() => void repairApp()}>
+          {t('boot.repair')}
+        </button>
+      </div>
+      <p class="small muted">{t('boot.repairNote')}</p>
+    </div>
+  );
+}
+
 /** Pantallas a pantalla completa (sin barra de pestañas). */
 const immersive = (p: string) => /^\/(review|exam)|^\/dojo\/[^/]+\/[^/]+/.test(p);
 
@@ -82,7 +108,7 @@ export function App() {
           </a>
         </header>
       )}
-      <main>{ready.value ? <Screen path={path} /> : <p class="muted">{t('common.loading')}</p>}</main>
+      <main>{ready.value ? <Screen path={path} /> : <Booting />}</main>
       {!immersive(path) && (
         <footer class="tabbar">
           <nav aria-label="KimiGo">

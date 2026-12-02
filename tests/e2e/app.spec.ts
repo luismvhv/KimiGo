@@ -296,3 +296,37 @@ test('el motor japonés de Kantoro arranca en el worker y lee kanji y números',
   expect(out.ready.ev).toBe('ready');
   expect(out.pron).toBe('ワタシワガルシアデス');
 });
+
+test('si una pestaña antigua bloquea la base de datos, avisa y sigue sola al cerrarla', async ({ context }) => {
+  // pestaña «dormida» de una versión anterior con la base de datos v1 abierta (no atiende versionchange)
+  const old = await context.newPage();
+  await old.goto('/icons/icon.svg');
+  await old.evaluate(
+    () =>
+      new Promise<void>((res) => {
+        const r = indexedDB.open('kimigo', 10);
+        r.onupgradeneeded = () => {
+          const d = r.result;
+          const ks: Record<string, string> = {
+            cards: 'id',
+            themes: 'theme',
+            writing: 'char',
+            profile: 'id',
+            days: 'date',
+            mnemonics: 'itemId',
+          };
+          for (const [n, k] of Object.entries(ks)) d.createObjectStore(n, { keyPath: k });
+          d.createObjectStore('attempts', { keyPath: 'id', autoIncrement: true });
+        };
+        r.onsuccess = () => {
+          (window as unknown as { keep: IDBDatabase }).keep = r.result;
+          res();
+        };
+      }),
+  );
+  const page = await context.newPage();
+  await page.goto('/');
+  await expect(page.getByText('Hay otra pestaña de KimiGo abierta')).toBeVisible();
+  await old.close();
+  await expect(page.getByText('El plan de hoy')).toBeVisible({ timeout: 10000 });
+});

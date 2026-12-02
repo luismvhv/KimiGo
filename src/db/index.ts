@@ -105,6 +105,13 @@ export class KimiGoDB extends Dexie {
     });
     // v2: progreso de los grupos de Fude
     this.version(2).stores({ groups: 'id' });
+    // Si otra pestaña con una versión más nueva necesita actualizar la base de datos, esta la suelta
+    // y se recarga (si no, la otra se quedaría esperando para siempre: pantalla «Cargando…»).
+    this.on('versionchange', () => {
+      this.close();
+      if (typeof location !== 'undefined') location.reload();
+      return false;
+    });
   }
 }
 

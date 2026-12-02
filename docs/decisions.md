@@ -79,3 +79,13 @@ Si el navegador no tiene Web Speech, las lecciones sustituyen S1/S2 por dictado 
 - **Practica** (`src/core/groups`): dos preguntas por grafo, de 5 tipos: falta el grafo en una palabra (elegirlo / dibujarlo) con el audio de la palabra, leer la palabra, decirla en voz alta (sin micrófono: reconocerla al oído) y reconocerla al oído. Las palabras priorizan las que solo usan grafos ya vistos (`byReadability`): en あ行 sale あい, no ぐあい. Palabras de kana en `content/kana/words.yaml` (≥ 2 por kana; ヲ, ヂ, ヅ se explican pero no tienen palabras de uso común).
 - **空書き** pasa de dibujo sin corrección a dibujo evaluado con %.
 - La ficha individual con etapas a–f (`#/fude/c/…`) se mantiene para repasar un carácter suelto (desde las grafías de Dōjō o el diccionario).
+
+### 2026-12-02 · v0.3.1: «Cargando…» infinito en Android
+**Causa.** La v0.3 sube la base de datos local a la versión 2 (tabla `groups`). IndexedDB no deja actualizarla mientras otra pestaña la tenga abierta, y Chrome para Android **congela** las pestañas en segundo plano: una pestaña antigua de KimiGo dormida no puede soltarla, así que la nueva se quedaba esperando para siempre. Reproducido con una pestaña que mantiene abierta la versión 1.
+
+**Arreglo.**
+- La app detecta el bloqueo (`db.on('blocked')`) y explica qué pasa («cierra las demás pestañas de KimiGo»); en cuanto se libera, sigue sola.
+- Desde ahora cada pestaña suelta la base de datos y se recarga cuando otra versión necesita actualizarla (`versionchange`).
+- Cualquier otro error de arranque se muestra con su mensaje y los botones Reintentar y Reparar (borra el service worker y la caché de la app, no el progreso).
+- Test e2e que reproduce el bloqueo.
+- **Regla:** evitar subir la versión de la base de datos salvo que haga falta de verdad; cuando se suba, avisarlo en las notas de la versión.
