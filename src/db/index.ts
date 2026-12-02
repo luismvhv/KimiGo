@@ -68,6 +68,15 @@ export interface DayLog {
   newItems: number;
 }
 
+/** Progreso de un grupo de Fude: paso en el que va, si está completado y mejor nota de la práctica. */
+export interface GroupProgress {
+  id: string;
+  step: number;
+  done: boolean;
+  best?: number;
+  updated: number;
+}
+
 export interface Mnemonic {
   itemId: string;
   text: Gloss | string;
@@ -81,6 +90,7 @@ export class KimiGoDB extends Dexie {
   profile!: EntityTable<Profile, 'id'>;
   days!: EntityTable<DayLog, 'date'>;
   mnemonics!: EntityTable<Mnemonic, 'itemId'>;
+  groups!: EntityTable<GroupProgress, 'id'>;
 
   constructor(name = 'kimigo') {
     super(name);
@@ -93,6 +103,8 @@ export class KimiGoDB extends Dexie {
       days: 'date',
       mnemonics: 'itemId',
     });
+    // v2: progreso de los grupos de Fude
+    this.version(2).stores({ groups: 'id' });
   }
 }
 
@@ -128,7 +140,7 @@ export async function getProfile(d: KimiGoDB = db): Promise<Profile> {
 
 // ── Copias (PLAN §6.1, §13) ─────────────────────────────────────────────────
 
-const TABLES = ['cards', 'attempts', 'themes', 'writing', 'profile', 'days', 'mnemonics'] as const;
+const TABLES = ['cards', 'attempts', 'themes', 'writing', 'profile', 'days', 'mnemonics', 'groups'] as const;
 type TableName = (typeof TABLES)[number];
 
 export interface Backup {

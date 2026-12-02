@@ -15,6 +15,7 @@ import { go } from '../shared/router.ts';
 import { toast } from '../shared/Toast.tsx';
 import { HIRAGANA, KATAKANA } from '../../core/kana/table.ts';
 import { practiceSet } from './FudeSet.tsx';
+import { DrawCheck } from './DrawCheck.tsx';
 
 type Item = { kind: 'kana'; k: KanaItem } | { kind: 'kanji'; k: KanjiItem };
 
@@ -108,9 +109,10 @@ export function CharPage({ char, air = false }: { char: string; air?: boolean })
             {k.char}
           </b>
         </div>
-        <div style={{ flex: 1, display: 'grid', placeItems: 'center' }}>
+        <div style={{ flex: 1, display: 'grid', placeItems: 'center', padding: '0 16px' }}>
           <div style={{ width: '100%' }}>
-            <TracePad strokes={k.strokes} guide="faint" mode="free" correct={false} onDone={() => {}} />
+            <p class="center">{t('group.freeAir')}</p>
+            <DrawCheck strokes={k.strokes} big />
           </div>
         </div>
       </div>

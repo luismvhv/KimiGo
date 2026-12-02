@@ -16,7 +16,7 @@ test('arranca, muestra el plan de hoy y navega por las pestañas', async ({ page
   await expect(page.getByText('El plan de hoy')).toBeVisible();
   await page.getByRole('link', { name: 'Fude' }).click();
   await expect(page.getByRole('heading', { name: /Fude/ })).toBeVisible();
-  await expect(page.locator('.kchar', { hasText: 'あ' }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: /あいうえお/ }).first()).toBeVisible();
   await page.getByRole('link', { name: 'Dōjō' }).click();
   await expect(page.getByText('Saludos y cortesía')).toBeVisible();
   await page.getByRole('link', { name: 'Progreso' }).click();
@@ -50,9 +50,101 @@ test('Fude: aprende あ de memoria (aceleración e → f) y entra en el SRS', as
   await expect(page.getByText('書き取り')).toBeVisible();
   await drawTemplate(page, 'あ');
   await expect(page.getByText('¡Aprendido!').first()).toBeVisible();
-  // vuelve a la cuadrícula: あ marcado como aprendido
+  // en su grupo (あ行) aparece como aprendido
+  await page.goto('/#/fude/g/hira-%E3%81%82');
+  await expect(page.locator('button.kchar[data-s="ok"]', { hasText: 'あ' })).toBeVisible();
+});
+
+/** Dibuja un carácter de kana.json en el último lienzo, con escala y desplazamiento. */
+async function drawKana(page: Page, char: string, scale = 1, dx = 0) {
+  const strokes = await page.evaluate(async (c) => {
+    const list = (await (await fetch('data/kana.json')).json()) as { char: string; strokes: { pts: number[] }[] }[];
+    return list.find((k) => k.char === c)!.strokes.map((s) => s.pts);
+  }, char);
+  const box = (await page.locator('svg.pad').last().boundingBox())!;
+  for (const s of strokes) {
+    const at = (i: number) =>
+      [
+        box.x + ((54.5 + (s[i]! - 54.5) * scale + dx) / 109) * box.width,
+        box.y + ((54.5 + (s[i + 1]! - 54.5) * scale) / 109) * box.height,
+      ] as const;
+    await page.mouse.move(...at(0));
+    await page.mouse.down();
+    for (let i = 2; i < s.length; i += 2) await page.mouse.move(...at(i), { steps: 2 });
+    await page.mouse.up();
+    await page.waitForTimeout(60);
+  }
+}
+
+test('Fude por grupos: Conoce → Traza (calco + dibujo libre con %) en あ行 y práctica con palabras', async ({
+  page,
+}) => {
   await page.goto('/#/fude');
-  await expect(page.locator('.kchar[data-s="done"]', { hasText: 'あ' })).toBeVisible();
+  await page.getByRole('link', { name: /Continuar: あ い う え お/ }).click();
+  await expect(page.getByText('安', { exact: true })).toBeVisible(); // origen de あ
+  for (const c of 'あいうえお') {
+    await page.getByRole('button', { name: /cómo se traza/ }).click();
+    await page.getByRole('button', { name: 'Practicar' }).click();
+    await drawKana(page, c);
+    await page.getByText('Ahora sin guía').waitFor();
+    await drawKana(page, c, 0.7, 8);
+    await expect(page.getByText('¡Bien dibujado!').first()).toBeVisible();
+    await page.getByRole('button', { name: /Continuar/ }).click();
+  }
+  await page.getByRole('button', { name: 'Empezar' }).click();
+  const seen = new Set<string>();
+  for (let s = 0; s < 40; s++) {
+    if (
+      await page
+        .getByText(/Grupo completado|Casi\. Inténtalo/)
+        .first()
+        .isVisible()
+    )
+      break;
+    const prompt = await page
+      .locator('.prompt')
+      .innerText()
+      .catch(() => '');
+    if (prompt) seen.add(prompt);
+    const cont = page.locator('.player').getByRole('button', { name: 'Continuar' });
+    if (await cont.isVisible()) {
+      await cont.click({ timeout: 2000 }).catch(() => {});
+      continue;
+    }
+    if (await page.getByRole('button', { name: 'Ver solución' }).isVisible()) {
+      await page
+        .getByRole('button', { name: 'Ver solución' })
+        .click({ timeout: 2000 })
+        .catch(() => {});
+      continue;
+    }
+    const o = page.locator('button.option:enabled').first();
+    if (await o.isVisible()) {
+      await o.click({ timeout: 2000 }).catch(() => {});
+      continue;
+    }
+    await page.waitForTimeout(100);
+  }
+  expect(seen.size).toBeGreaterThanOrEqual(3);
+  await expect(page.getByText(/Grupo completado|Casi\. Inténtalo/).first()).toBeVisible();
+});
+
+test('空書き: un dibujo con los trazos desordenados no aprueba', async ({ page }) => {
+  await page.goto('/#/fude/air/%E3%81%84');
+  const strokes = await page.evaluate(async () => {
+    const list = (await (await fetch('data/kana.json')).json()) as { char: string; strokes: { pts: number[] }[] }[];
+    return list.find((k) => k.char === 'い')!.strokes.map((s) => s.pts);
+  });
+  const box = (await page.locator('svg.pad').last().boundingBox())!;
+  for (const s of [...strokes].reverse()) {
+    await page.mouse.move(box.x + (s[0]! / 109) * box.width, box.y + (s[1]! / 109) * box.height);
+    await page.mouse.down();
+    for (let i = 2; i < s.length; i += 2)
+      await page.mouse.move(box.x + (s[i]! / 109) * box.width, box.y + (s[i + 1]! / 109) * box.height, { steps: 2 });
+    await page.mouse.up();
+  }
+  await expect(page.getByText(/Hace falta al menos un 75/)).toBeVisible();
+  await expect(page.getByText(/está en otro orden/).first()).toBeVisible();
 });
 
 test('Fude: un trazo en dirección contraria se rechaza', async ({ page }) => {

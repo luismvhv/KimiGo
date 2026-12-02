@@ -11,6 +11,7 @@ import { DojoHome } from './dojo/DojoHome.tsx';
 import { ThemePage } from './dojo/ThemePage.tsx';
 import { UnitPage } from './dojo/UnitPage.tsx';
 import { FudeSet } from './fude/FudeSet.tsx';
+import { GroupPage } from './fude/GroupPage.tsx';
 import { Words } from './progress/Words.tsx';
 import type { UnitKind } from '../core/units/index.ts';
 import { ReviewSession } from './review/ReviewSession.tsx';
@@ -36,6 +37,7 @@ function Screen({ path }: { path: string }) {
       if (seg[1] === 'air' && seg[2]) return <CharPage char={seg[2]} air />;
       if (seg[1] === 'unpitsu') return <Unpitsu />;
       if (seg[1] === 'set' && seg[2]) return <FudeSet chars={[...seg[2]]} />;
+      if (seg[1] === 'g' && seg[2]) return <GroupPage id={seg[2]} />;
       return <FudeHome />;
     case 'dojo':
       if (seg[1] && seg[2]) return <UnitPage theme={seg[1]} lesson={seg[2]} kind={(seg[3] ?? 'vocab') as UnitKind} />;

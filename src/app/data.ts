@@ -1,6 +1,8 @@
 /** Carga perezosa de public/data con caché en memoria. */
 import type {
   DictCard,
+  FudeGroup,
+  KanaWord,
   Particle,
   KanaItem,
   KanjiItem,
@@ -66,3 +68,6 @@ export async function loadContentPool(): Promise<ContentPool> {
 
 export const loadParticles = () => load<Particle[]>('particles.json');
 export const loadDict = () => load<Record<string, DictCard>>('dict.json');
+
+export const loadGroups = () => load<FudeGroup[]>('groups.json');
+export const loadKanaWords = () => load<KanaWord[]>('kana-words.json');

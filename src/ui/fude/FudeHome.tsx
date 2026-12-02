@@ -1,50 +1,112 @@
-/** Fude 筆: ruta Kana (運筆 → hiragana → katakana → examen) y ruta Kanji por cursos. */
+/**
+ * Fude 筆: la ruta de escritura por grupos, como en la escuela japonesa.
+ * Kana por filas del 五十音 (清音 → 濁音 → 半濁音 → 小さい字), después kanji de 1º (por temas)
+ * y de 2º–3º (por radical). Cada grupo: Conoce → Traza → Practica.
+ */
 import { useEffect, useState } from 'preact/hooks';
-import type { KanaItem, KanjiItem, SurvivalWord } from '../../core/content/schema.ts';
-import { loadKana, loadKanjiGrade, loadSurvival } from '../../app/data.ts';
-import { profile, writing } from '../../app/store.ts';
-import { t } from '../../i18n/index.ts';
+import type { FudeGroup, SurvivalWord } from '../../core/content/schema.ts';
+import { loadGroups, loadSurvival } from '../../app/data.ts';
+import { groupProgress, profile, writing } from '../../app/store.ts';
+import { g, t } from '../../i18n/index.ts';
 import { Yolk } from '../shared/Yolk.tsx';
 import { WordRuby } from '../shared/Ruby.tsx';
 
-function CharCell({ c, sub }: { c: string; sub?: string }) {
-  const w = writing.value.get(c);
-  const s = w?.stage === 'done' ? 'done' : w ? 'progress' : '';
+/** Siguiente grupo por hacer en el orden de la ruta. */
+export const nextGroup = (groups: FudeGroup[]) => groups.find((gr) => !groupProgress.value.get(gr.id)?.done);
+
+function GroupCard({ gr, current }: { gr: FudeGroup; current: boolean }) {
+  const p = groupProgress.value.get(gr.id);
+  const learned = gr.chars.filter((c) => writing.value.get(c)?.stage === 'done').length;
+  const value = p?.done ? 1 : learned / gr.chars.length / 1.25;
   return (
-    <a class="kchar" data-s={s} href={`#/fude/c/${encodeURIComponent(c)}`}>
-      {c}
-      {sub && <small>{sub}</small>}
+    <a
+      class="item"
+      href={`#/fude/g/${encodeURIComponent(gr.id)}`}
+      style={current ? { borderColor: 'var(--yolk)', boxShadow: '0 0 0 3px var(--yolk-soft)' } : undefined}
+    >
+      <Yolk value={value} size={44} />
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span class="t ja" style={{ fontSize: '1.25rem', letterSpacing: '0.08em' }}>
+          {gr.chars.map((c) => (
+            <span key={c} style={{ color: writing.value.get(c)?.stage === 'done' ? 'var(--text)' : 'var(--muted)' }}>
+              {c}
+            </span>
+          ))}
+        </span>
+        <div class="s">
+          {gr.script === 'kanji' ? g(gr.title) : gr.ja} ·{' '}
+          {p?.done ? `✓ ${t('group.learned')}` : t('group.progress', { n: learned, total: gr.chars.length })}
+        </div>
+      </span>
+      <span aria-hidden="true">→</span>
     </a>
   );
 }
 
+function Section({
+  title,
+  groups,
+  open,
+  onToggle,
+  current,
+}: {
+  title: string;
+  groups: FudeGroup[];
+  open: boolean;
+  onToggle: () => void;
+  current?: string;
+}) {
+  const done = groups.filter((x) => groupProgress.value.get(x.id)?.done).length;
+  return (
+    <div class="card">
+      <button class="section-h" aria-expanded={open} onClick={onToggle}>
+        <Yolk value={groups.length ? done / groups.length : 0} size={40} />
+        <span style={{ flex: 1 }}>
+          <div style={{ fontWeight: 600 }}>{title}</div>
+          <div class="small muted">{t('group.progress', { n: done, total: groups.length })}</div>
+        </span>
+        <span aria-hidden="true">{open ? '▴' : '▾'}</span>
+      </button>
+      {open && (
+        <div class="list" style={{ marginTop: 12 }}>
+          {groups.map((gr) => (
+            <GroupCard key={gr.id} gr={gr} current={gr.id === current} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function FudeHome() {
-  const [kana, setKana] = useState<KanaItem[]>([]);
-  const [grades, setGrades] = useState<KanjiItem[][]>([]);
+  const [groups, setGroups] = useState<FudeGroup[]>([]);
   const [survival, setSurvival] = useState<SurvivalWord[]>([]);
-  const [open, setOpen] = useState<number>(1);
+  const [open, setOpen] = useState<string | undefined>();
   useEffect(() => {
-    void loadKana().then(setKana);
+    void loadGroups().then(setGroups);
     void loadSurvival().then(setSurvival);
   }, []);
-  useEffect(() => {
-    void Promise.all([loadKanjiGrade(1), loadKanjiGrade(2), loadKanjiGrade(3)]).then(setGrades);
-  }, []);
 
-  const wheels = profile.value?.romajiTrainingWheels ?? true;
-  const doneOf = (chars: string[]) => chars.filter((c) => writing.value.get(c)?.stage === 'done').length;
-  const hira = kana.filter((k) => k.script === 'hira');
-  const kata = kana.filter((k) => k.script === 'kata');
-  const groups = (list: KanaItem[]) =>
-    [...new Set(list.map((k) => k.group))].map((gr) => list.filter((k) => k.group === gr));
-  const kanaDone = doneOf(kana.map((k) => k.char));
-  const examReady = kana.length > 0 && kanaDone >= kana.length;
+  const sections: [string, string, FudeGroup[]][] = [
+    ['hira', t('fude.hira') + ' ひらがな', groups.filter((x) => x.script === 'hira')],
+    ['kata', t('fude.kata') + ' カタカナ', groups.filter((x) => x.script === 'kata')],
+    ['g1', `1年 · ${t('fude.grade', { n: 1 })}`, groups.filter((x) => x.grade === 1)],
+    ['g2', `2年 · ${t('fude.grade', { n: 2 })}`, groups.filter((x) => x.grade === 2)],
+    ['g3', `3年 · ${t('fude.grade', { n: 3 })}`, groups.filter((x) => x.grade === 3)],
+  ];
+  const next = nextGroup(groups);
+  const nextSection = sections.find(([, , gs]) => gs.some((x) => x.id === next?.id))?.[0];
+  const expanded = open ?? nextSection;
+  const kanaDone = groups.filter((x) => x.script !== 'kanji').every((x) => groupProgress.value.get(x.id)?.done);
 
   return (
     <div class="stack">
       <h1>{t('fude.title')}</h1>
-
-      <h2>{t('fude.kana')}</h2>
+      {next && (
+        <a class="btn yolk block" href={`#/fude/g/${encodeURIComponent(next.id)}`}>
+          {t('common.continue')}: <span class="ja">{next.chars.join(' ')}</span>
+        </a>
+      )}
       <a class="item" href="#/fude/unpitsu">
         <span class="ico brush">運</span>
         <span>
@@ -52,83 +114,35 @@ export function FudeHome() {
           <div class="s">とめ・はね・はらい</div>
         </span>
       </a>
-      {[
-        [t('fude.hira'), hira],
-        [t('fude.kata'), kata],
-      ].map(([title, list]) => {
-        const l = list as KanaItem[];
-        return (
-          <div class="card" key={title as string}>
-            <div class="row">
-              <h3 style={{ margin: 0 }}>{title as string}</h3>
-              <span class="spacer" />
-              <span class="small muted">{t('fude.learned', { n: doneOf(l.map((k) => k.char)), total: l.length })}</span>
-              <Yolk value={l.length ? doneOf(l.map((k) => k.char)) / l.length : 0} size={32} />
-            </div>
-            {groups(l).map((grp) => (
-              <div key={grp[0]!.group} style={{ marginTop: 10 }}>
-                <div class="small muted">{t('fude.group', { n: grp[0]!.group })}</div>
-                <div class="kana-grid">
-                  {grp.map((k) => (
-                    <CharCell key={k.char} c={k.char} sub={wheels ? k.romaji : undefined} />
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        );
-      })}
-      <a class="item" href="#/exam/kana" aria-disabled={!examReady && !profile.value?.kanaExamPassed}>
+      {sections.map(([key, title, gs]) => (
+        <Section
+          key={key}
+          title={title}
+          groups={gs}
+          open={expanded === key}
+          onToggle={() => setOpen(expanded === key ? '' : key)}
+          current={next?.id}
+        />
+      ))}
+      <a class="item" href="#/exam/kana" aria-disabled={!kanaDone && !profile.value?.kanaExamPassed}>
         <span class="ico">{profile.value?.kanaExamPassed ? '🟡' : '📝'}</span>
         <span>
           <span class="t">{t('fude.kanaExam')}</span>
           <div class="s">
             {profile.value?.kanaExamPassed
               ? t('exam.passed')
-              : examReady
+              : kanaDone
                 ? t('exam.kana.intro')
                 : t('fude.kanaExam.locked')}
           </div>
         </span>
       </a>
-
-      <h2>{t('fude.kanji')}</h2>
-      {grades.map((list, i) => {
-        const gnum = i + 1;
-        const chars = list.filter((k) => !k.survival || k.grade <= 3).sort((a, b) => a.order - b.order);
-        const done = doneOf(chars.map((k) => k.char));
-        return (
-          <div class="card" key={gnum}>
-            <button
-              class="row"
-              style={{ width: '100%', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
-              onClick={() => setOpen(open === gnum ? 0 : gnum)}
-              aria-expanded={open === gnum}
-            >
-              <h3 style={{ margin: 0 }}>
-                {gnum}年 · {t('fude.grade', { n: gnum })}
-              </h3>
-              <span class="spacer" />
-              <span class="small muted">{t('fude.learned', { n: done, total: chars.length })}</span>
-              <Yolk value={chars.length ? done / chars.length : 0} size={32} />
-            </button>
-            {open === gnum && (
-              <div class="kana-grid" style={{ marginTop: 10 }}>
-                {chars.map((k) => (
-                  <CharCell key={k.char} c={k.char} />
-                ))}
-              </div>
-            )}
-          </div>
-        );
-      })}
-
       {survival.length > 0 && (
         <div class="card">
           <h3 style={{ marginTop: 0 }}>標識 · {t('fude.survival')}</h3>
           <div class="row" style={{ gap: 14 }}>
             {survival.map((w) => (
-              <span key={w.surface} title={w.gloss.es} style={{ fontSize: '1.15rem' }}>
+              <span key={w.surface} title={g(w.gloss)} style={{ fontSize: '1.15rem' }}>
                 <WordRuby surface={w.surface} kana={w.kana} />
               </span>
             ))}

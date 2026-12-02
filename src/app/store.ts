@@ -1,6 +1,14 @@
 /** Estado global de la app (signals) sincronizado con IndexedDB. */
 import { computed, signal } from '@preact/signals';
-import { db, getProfile, type Profile, type ThemeProgress, type WritingProgress, type DayLog } from '../db/index.ts';
+import {
+  db,
+  getProfile,
+  type GroupProgress,
+  type Profile,
+  type ThemeProgress,
+  type WritingProgress,
+  type DayLog,
+} from '../db/index.ts';
 import type { CardRow } from '../core/srs/index.ts';
 import { knowsKanji } from '../core/srs/index.ts';
 import { lang } from '../i18n/index.ts';
@@ -11,6 +19,7 @@ export const themeProgress = signal<Map<string, ThemeProgress>>(new Map());
 export const writing = signal<Map<string, WritingProgress>>(new Map());
 export const days = signal<DayLog[]>([]);
 export const ready = signal(false);
+export const groupProgress = signal<Map<string, GroupProgress>>(new Map());
 
 export async function boot(): Promise<void> {
   const p = await getProfile();
@@ -21,12 +30,14 @@ export async function boot(): Promise<void> {
 }
 
 export async function refresh(): Promise<void> {
-  const [cs, ts, ws, ds] = await Promise.all([
+  const [cs, ts, ws, ds, gs] = await Promise.all([
     db.cards.toArray(),
     db.themes.toArray(),
     db.writing.toArray(),
     db.days.toArray(),
+    db.groups.toArray(),
   ]);
+  groupProgress.value = new Map(gs.map((g) => [g.id, g]));
   cards.value = new Map(cs.map((c) => [c.id, c]));
   themeProgress.value = new Map(ts.map((t) => [t.theme, t]));
   writing.value = new Map(ws.map((w) => [w.char, w]));

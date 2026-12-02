@@ -2,8 +2,8 @@
 import { useEffect, useState } from 'preact/hooks';
 import { planDay, type Block } from '../../core/planner/index.ts';
 import { isDue } from '../../core/srs/index.ts';
-import { HIRAGANA, KATAKANA } from '../../core/kana/table.ts';
-import { loadKanjiGrade, loadTheme, loadThemeIndex } from '../../app/data.ts';
+import { loadGroups, loadTheme, loadThemeIndex } from '../../app/data.ts';
+import { nextGroup } from '../fude/FudeHome.tsx';
 import { themeUnits, unitHref } from '../../app/units.ts';
 import { paceToday } from '../../app/stats.ts';
 import { cards, days, profile, streak, themeProgress, today, writing } from '../../app/store.ts';
@@ -28,16 +28,9 @@ export function Today() {
       const now = new Date();
       const due = rows.filter((c) => isDue(c, now) && !c.leech).length;
       const pace = await paceToday(p, rows, now);
-      // siguiente carácter que aprender: kana por grupos, luego kanji por curso
-      const kanaOrder = [...HIRAGANA, ...KATAKANA].sort((a, b) => a.group - b.group).map((k) => k.char);
-      let nextChar = kanaOrder.find((c) => writing.value.get(c)?.stage !== 'done');
-      if (!nextChar) {
-        for (const gr of [1, 2, 3] as const) {
-          const list = (await loadKanjiGrade(gr)).sort((a, b) => a.order - b.order);
-          nextChar = list.find((k) => writing.value.get(k.char)?.stage !== 'done')?.char;
-          if (nextChar) break;
-        }
-      }
+      // siguiente grupo de Fude por hacer (kana por filas, luego kanji por curso)
+      const group = nextGroup(await loadGroups());
+      const nextChar = group?.chars.join('');
       // lecciones: temas activos o, si no hay, el primero recomendado (T01)
       const idx = await loadThemeIndex();
       let active = [...themeProgress.value.values()].filter((x) => x.active).map((x) => x.theme);
@@ -74,7 +67,7 @@ export function Today() {
         dueReviews: due,
         secPerReview: 12,
         dailyMinutes: p.dailyMinutes,
-        newWriting: nextChar ? Math.max(1, pace.count) : 0,
+        newWriting: group ? Math.max(1, Math.min(group.chars.length, pace.count)) : 0,
         nextLessons,
         hasScene: false,
       });
@@ -87,7 +80,7 @@ export function Today() {
           if (b.kind === 'write')
             return {
               ...b,
-              href: `#/fude/c/${encodeURIComponent(nextChar ?? '')}`,
+              href: `#/fude/g/${encodeURIComponent(group?.id ?? '')}`,
               label: `${t('block.write', { n: b.count ?? 0 })} · ${nextChar}`,
             };
           if (b.kind === 'lesson') {
