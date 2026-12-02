@@ -41,6 +41,9 @@ export const KanaItem = z.object({
   romaji: z.string(),
   originKanji: z.string().length(1),
   group: z.number().int().min(1),
+  /** básico (清音), con dakuten/handakuten o pequeño; `base` es el kana del que deriva */
+  kind: z.enum(['basic', 'dakuten', 'handakuten', 'small']).default('basic'),
+  base: z.string().optional(),
   mnemonic: Gloss,
   strokes: z.array(Stroke).min(1),
 });
@@ -68,6 +71,10 @@ export const KanjiItem = z.object({
   /** palabras de ejemplo [superficie, kana, glosa] */
   words: z.array(z.tuple([z.string(), z.string(), z.string()])),
   mnemonic: Gloss.optional(),
+  /** origen: qué dibujaba y cómo se relaciona con el significado (redactado) */
+  etymology: Gloss.optional(),
+  /** radical (KanjiVG) para agrupar */
+  radical: z.string().optional(),
   survival: z.boolean().optional(),
   strokes: z.array(Stroke).min(1),
 });
@@ -218,3 +225,19 @@ export interface DictCard {
 
 export const Particle = z.object({ p: z.string(), romaji: z.string(), explanation: Gloss });
 export type Particle = z.infer<typeof Particle>;
+
+/** Grupo de aprendizaje de Fude: una fila del 五十音 o un grupo de kanji. */
+export const FudeGroup = z.object({
+  id: z.string(),
+  script: z.enum(['hira', 'kata', 'kanji']),
+  ja: z.string(),
+  title: Gloss,
+  chars: z.array(z.string()).min(1),
+  grade: z.number().int().optional(),
+  kind: z.enum(['basic', 'dakuten', 'handakuten', 'small', 'kanji']),
+});
+export type FudeGroup = z.infer<typeof FudeGroup>;
+
+/** Palabra en kana para practicar un kana dentro de una palabra. */
+export const KanaWord = z.object({ w: z.string(), gloss: Gloss, romaji: z.string() });
+export type KanaWord = z.infer<typeof KanaWord>;

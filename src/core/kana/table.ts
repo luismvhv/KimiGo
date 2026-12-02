@@ -155,3 +155,128 @@ export const KATAKANA: KanaDef[] = KATA.map(([char, romaji, origin]) => ({
   origin,
   group: groupOf(char),
 }));
+
+// ── Kana derivados: 濁音 (dakuten), 半濁音 (handakuten) y pequeños (拗音・促音) ──────
+
+export type KanaKind = 'basic' | 'dakuten' | 'handakuten' | 'small';
+
+export interface DerivedKana {
+  char: string;
+  romaji: string;
+  base: string;
+  kind: Exclude<KanaKind, 'basic'>;
+}
+
+const DAKU_H = 'がぎぐげござじずぜぞだぢづでどばびぶべぼ';
+const DAKU_BASE_H = 'かきくけこさしすせそたちつてとはひふへほ';
+const DAKU_R = [
+  'ga',
+  'gi',
+  'gu',
+  'ge',
+  'go',
+  'za',
+  'ji',
+  'zu',
+  'ze',
+  'zo',
+  'da',
+  'ji',
+  'zu',
+  'de',
+  'do',
+  'ba',
+  'bi',
+  'bu',
+  'be',
+  'bo',
+];
+const HANDA_H = 'ぱぴぷぺぽ';
+const HANDA_BASE_H = 'はひふへほ';
+const HANDA_R = ['pa', 'pi', 'pu', 'pe', 'po'];
+const SMALL_H = 'ゃゅょっ';
+const SMALL_BASE_H = 'やゆよつ';
+const SMALL_R = ['ya', 'yu', 'yo', '(pausa)'];
+
+const toKata = (s: string) => s.replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
+
+function derived(
+  chars: string,
+  bases: string,
+  romaji: string[],
+  kind: DerivedKana['kind'],
+  kata: boolean,
+): DerivedKana[] {
+  return [...chars].map((c, i) => ({
+    char: kata ? toKata(c) : c,
+    base: kata ? toKata(bases[i]!) : bases[i]!,
+    romaji: romaji[i]!,
+    kind,
+  }));
+}
+
+export const DERIVED_HIRA: DerivedKana[] = [
+  ...derived(DAKU_H, DAKU_BASE_H, DAKU_R, 'dakuten', false),
+  ...derived(HANDA_H, HANDA_BASE_H, HANDA_R, 'handakuten', false),
+  ...derived(SMALL_H, SMALL_BASE_H, SMALL_R, 'small', false),
+];
+export const DERIVED_KATA: DerivedKana[] = [
+  ...derived(DAKU_H, DAKU_BASE_H, DAKU_R, 'dakuten', true),
+  ...derived(HANDA_H, HANDA_BASE_H, HANDA_R, 'handakuten', true),
+  ...derived(SMALL_H, SMALL_BASE_H, SMALL_R, 'small', true),
+  { char: 'ー', base: 'ー', romaji: '(vocal larga)', kind: 'small' },
+];
+
+// ── Grupos de aprendizaje: como en la escuela japonesa, por filas del 五十音 ────────
+
+export interface KanaGroupDef {
+  id: string;
+  script: 'hira' | 'kata';
+  /** nombre japonés del grupo: あ行, が行… */
+  ja: string;
+  chars: string;
+  kind: KanaKind;
+}
+
+const ROWS: [string, string][] = [
+  ['あ行', 'あいうえお'],
+  ['か行', 'かきくけこ'],
+  ['さ行', 'さしすせそ'],
+  ['た行', 'たちつてと'],
+  ['な行', 'なにぬねの'],
+  ['は行', 'はひふへほ'],
+  ['ま行', 'まみむめも'],
+  ['や行', 'やゆよ'],
+  ['ら行', 'らりるれろ'],
+  ['わ行', 'わをん'],
+];
+const DERIVED_ROWS: [string, string, KanaKind][] = [
+  ['が行', 'がぎぐげご', 'dakuten'],
+  ['ざ行', 'ざじずぜぞ', 'dakuten'],
+  ['だ行', 'だぢづでど', 'dakuten'],
+  ['ば行', 'ばびぶべぼ', 'dakuten'],
+  ['ぱ行', 'ぱぴぷぺぽ', 'handakuten'],
+  ['小さい字', 'ゃゅょっ', 'small'],
+];
+
+function groupsFor(script: 'hira' | 'kata'): KanaGroupDef[] {
+  const k = (s: string) => (script === 'kata' ? toKata(s) : s);
+  const base = ROWS.map(([ja, chars]) => ({
+    id: `${script}-${k(chars)[0]}`,
+    script,
+    ja: k(ja),
+    chars: k(chars),
+    kind: 'basic' as const,
+  }));
+  const der = DERIVED_ROWS.map(([ja, chars, kind]) => ({
+    id: `${script}-${kind === 'small' ? 'small' : k(chars)[0]}`,
+    script,
+    ja: kind === 'small' ? (script === 'kata' ? '小さい字・ー' : ja) : k(ja),
+    chars: kind === 'small' && script === 'kata' ? k(chars) + 'ー' : k(chars),
+    kind,
+  }));
+  return [...base, ...der];
+}
+
+/** Orden de la ruta Kana: hiragana (清音 → 濁音 → 半濁音 → 小さい字) y después katakana. */
+export const KANA_GROUPS: KanaGroupDef[] = [...groupsFor('hira'), ...groupsFor('kata')];

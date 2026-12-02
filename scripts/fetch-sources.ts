@@ -8,7 +8,7 @@ import path from 'node:path';
 import YAML from 'yaml';
 import { DATA_SRC, CONTENT, KANTORO_DIR } from './lib/paths.ts';
 import { loadKanjidic, hex } from './lib/kanjidic.ts';
-import { HIRAGANA, KATAKANA } from '../src/core/kana/table.ts';
+import { HIRAGANA, KATAKANA, DERIVED_HIRA, DERIVED_KATA } from '../src/core/kana/table.ts';
 
 const KVG = 'https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/';
 const KANTORO_RAW = 'https://raw.githubusercontent.com/luismvhv/Kantoro/main/data/kanji.json.gz';
@@ -38,7 +38,7 @@ async function main() {
     console.log('JMdict de Kantoro → data-src/kantoro/data');
   }
   const dic = loadKanjidic();
-  const chars = new Set<string>([...HIRAGANA, ...KATAKANA].map((k) => k.char));
+  const chars = new Set<string>([...HIRAGANA, ...KATAKANA, ...DERIVED_HIRA, ...DERIVED_KATA].map((k) => k.char));
   for (const [ch, e] of Object.entries(dic)) if (e.g && e.g <= 3) chars.add(ch);
   const surv = YAML.parse(fs.readFileSync(path.join(CONTENT, 'survival.yaml'), 'utf8')) as {
     words: { surface: string }[];

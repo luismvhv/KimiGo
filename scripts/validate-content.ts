@@ -93,8 +93,22 @@ async function main() {
   const read = (f: string) => JSON.parse(fs.readFileSync(path.join(OUT, f), 'utf8')) as unknown[];
   try {
     const kana = read('kana.json').map((k) => KanaItem.parse(k));
-    const h = kana.filter((k) => k.script === 'hira').length;
-    const k = kana.filter((x) => x.script === 'kata').length;
+    const h = kana.filter((k) => k.script === 'hira' && k.kind === 'basic').length;
+    const k = kana.filter((x) => x.script === 'kata' && x.kind === 'basic').length;
+    // palabras para practicar cada kana de los grupos de Fude
+    const words = read('kana-words.json') as { w: string }[];
+    const groups = read('groups.json') as { script: string; chars: string[] }[];
+    const rare = new Set(
+      (YAML.parse(fs.readFileSync(path.join(CONTENT, 'kana/words.yaml'), 'utf8')) as { rare: string[] }).rare,
+    );
+    for (const g of groups.filter((x) => x.script !== 'kanji'))
+      for (const c of g.chars) {
+        const n = words.filter((w) => w.w.includes(c)).length;
+        if (n < 2 && !rare.has(c))
+          err('content/kana/words.yaml', `${c} solo aparece en ${n} palabra(s): hacen falta 2`);
+      }
+    const inGroups = new Set(groups.flatMap((g) => g.chars));
+    for (const it of kana) if (!inGroups.has(it.char)) err('groups.json', `${it.char} no está en ningún grupo`);
     if (h !== 46 || k !== 46) err('kana.json', `${h} hiragana + ${k} katakana (se esperan 46 + 46)`);
     const counts = [1, 2, 3].map((g) => read(`kanji/grade-${g}.json`).map((x) => KanjiItem.parse(x)).length);
     if (counts.join() !== '80,160,200') err('kanji', `por curso ${counts.join('/')} (se esperan 80/160/200)`);

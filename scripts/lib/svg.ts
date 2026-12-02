@@ -95,3 +95,15 @@ export function findPhon(ch: KvgChar): string | undefined {
   walk(ch.root);
   return found;
 }
+
+/** Radical marcado en KanjiVG (kvg:radical="general" o "tradit"). */
+export function findRadical(ch: KvgChar): string | undefined {
+  let found: string | undefined;
+  const walk = (g: KvgGroup, depth: number) => {
+    if (found) return;
+    if (depth > 0 && g.element && (g.radical === 'general' || g.radical === 'tradit')) found = g.element;
+    g.children.forEach((c) => walk(c, depth + 1));
+  };
+  walk(ch.root, 0);
+  return found;
+}

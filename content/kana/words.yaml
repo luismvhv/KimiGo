@@ -1,0 +1,347 @@
+# Palabras para practicar cada kana dentro de una palabra (Fude, práctica de grupo).
+# Palabras frecuentes y concretas; en hiragana las de origen japonés y en katakana los préstamos.
+# El validador comprueba que cada kana de los grupos aparece en al menos 2 palabras (salvo los marcados como raros).
+# review: pending
+words:
+  # ── あ行 ──
+  - { w: あい, es: amor, en: love }
+  - { w: あお, es: azul, en: blue }
+  - { w: いえ, es: casa, en: house }
+  - { w: うえ, es: arriba, en: above }
+  - { w: え, es: dibujo, en: picture }
+  - { w: おい, es: sobrino, en: nephew }
+  - { w: いいえ, es: "no", en: "no" }
+  - { w: あう, es: encontrarse, en: to meet }
+  - { w: おおい, es: muchos, en: many }
+  # ── か行 ──
+  - { w: かお, es: cara, en: face }
+  - { w: あか, es: rojo, en: red }
+  - { w: いか, es: calamar, en: squid }
+  - { w: き, es: árbol, en: tree }
+  - { w: かき, es: caqui, en: persimmon }
+  - { w: きく, es: escuchar, en: to listen }
+  - { w: くうき, es: aire, en: air }
+  - { w: いけ, es: estanque, en: pond }
+  - { w: こえ, es: voz, en: voice }
+  - { w: ここ, es: aquí, en: here }
+  - { w: えき, es: estación, en: station }
+  - { w: かく, es: escribir, en: to write }
+  - { w: こい, es: carpa, en: carp }
+  # ── さ行 ──
+  - { w: さけ, es: sake; salmón, en: sake; salmon }
+  - { w: あさ, es: mañana (temprano), en: morning }
+  - { w: しお, es: sal, en: salt }
+  - { w: いし, es: piedra, en: stone }
+  - { w: すし, es: sushi, en: sushi }
+  - { w: いす, es: silla, en: chair }
+  - { w: せき, es: asiento, en: seat }
+  - { w: あせ, es: sudor, en: sweat }
+  - { w: そこ, es: ahí, en: there }
+  - { w: うそ, es: mentira, en: lie }
+  - { w: すき, es: que gusta, en: liked }
+  - { w: かさ, es: paraguas, en: umbrella }
+  - { w: しか, es: ciervo, en: deer }
+  # ── た行 ──
+  - { w: たこ, es: pulpo, en: octopus }
+  - { w: した, es: abajo, en: below }
+  - { w: ちかい, es: cerca, en: near }
+  - { w: くち, es: boca, en: mouth }
+  - { w: つくえ, es: escritorio, en: desk }
+  - { w: いつ, es: cuándo, en: when }
+  - { w: て, es: mano, en: hand }
+  - { w: そと, es: fuera, en: outside }
+  - { w: とけい, es: reloj, en: clock }
+  - { w: うた, es: canción, en: song }
+  - { w: いと, es: hilo, en: thread }
+  - { w: ちち, es: (mi) padre, en: (my) father }
+  # ── な行 ──
+  - { w: なか, es: dentro, en: inside }
+  - { w: なつ, es: verano, en: summer }
+  - { w: にく, es: carne, en: meat }
+  - { w: なに, es: qué, en: what }
+  - { w: いぬ, es: perro, en: dog }
+  - { w: ぬの, es: tela, en: cloth }
+  - { w: ねこ, es: gato, en: cat }
+  - { w: おかね, es: dinero, en: money }
+  - { w: きのこ, es: seta, en: mushroom }
+  - { w: いのち, es: vida, en: life }
+  - { w: さかな, es: pescado, en: fish }
+  - { w: あに, es: (mi) hermano mayor, en: (my) older brother }
+  # ── は行 ──
+  - { w: はな, es: flor; nariz, en: flower; nose }
+  - { w: はし, es: palillos; puente, en: chopsticks; bridge }
+  - { w: ひと, es: persona, en: person }
+  - { w: ひこうき, es: avión, en: airplane }
+  - { w: ふね, es: barco, en: ship }
+  - { w: さいふ, es: cartera, en: wallet }
+  - { w: ふく, es: ropa, en: clothes }
+  - { w: へそ, es: ombligo, en: navel }
+  - { w: へた, es: torpe, en: unskillful }
+  - { w: ほし, es: estrella, en: star }
+  - { w: ほね, es: hueso, en: bone }
+  # ── ま行 ──
+  - { w: まち, es: ciudad, en: town }
+  - { w: あたま, es: cabeza, en: head }
+  - { w: みみ, es: oreja, en: ear }
+  - { w: うみ, es: mar, en: sea }
+  - { w: みせ, es: tienda, en: shop }
+  - { w: むし, es: insecto, en: insect }
+  - { w: むすめ, es: hija, en: daughter }
+  - { w: め, es: ojo, en: eye }
+  - { w: あめ, es: lluvia; caramelo, en: rain; candy }
+  - { w: もも, es: melocotón, en: peach }
+  - { w: くも, es: nube; araña, en: cloud; spider }
+  # ── や行 ──
+  - { w: やま, es: montaña, en: mountain }
+  - { w: へや, es: habitación, en: room }
+  - { w: やさい, es: verdura, en: vegetable }
+  - { w: ゆき, es: nieve, en: snow }
+  - { w: ゆめ, es: sueño, en: dream }
+  - { w: ふゆ, es: invierno, en: winter }
+  - { w: よこ, es: lado, en: side }
+  - { w: よむ, es: leer, en: to read }
+  - { w: よる, es: noche, en: night }
+  # ── ら行 ──
+  - { w: さら, es: plato, en: plate }
+  - { w: そら, es: cielo, en: sky }
+  - { w: とり, es: pájaro, en: bird }
+  - { w: くり, es: castaña, en: chestnut }
+  - { w: くるま, es: coche, en: car }
+  - { w: はる, es: primavera, en: spring }
+  - { w: これ, es: esto, en: this }
+  - { w: それ, es: eso, en: that }
+  - { w: いろ, es: color, en: color }
+  - { w: しろ, es: blanco; castillo, en: white; castle }
+  - { w: ふろ, es: baño (bañera), en: bath }
+  # ── わ行 ──
+  - { w: わたし, es: yo, en: I }
+  - { w: かわ, es: río, en: river }
+  - { w: にわ, es: jardín, en: garden }
+  - { w: てを あらう, es: lavarse las manos, en: to wash one's hands }
+  - { w: ほんを よむ, es: leer un libro, en: to read a book }
+  - { w: ほん, es: libro, en: book }
+  - { w: みかん, es: mandarina, en: mandarin orange }
+  - { w: にほん, es: Japón, en: Japan }
+  - { w: せんせい, es: profesor/a, en: teacher }
+  # ── が行 ──
+  - { w: めがね, es: gafas, en: glasses }
+  - { w: がいこく, es: extranjero (país), en: foreign country }
+  - { w: かぎ, es: llave, en: key }
+  - { w: ぎんこう, es: banco, en: bank }
+  - { w: かぐ, es: muebles, en: furniture }
+  - { w: ぐあい, es: estado (de salud), en: condition }
+  - { w: げんき, es: con energía, en: well; healthy }
+  - { w: ひげ, es: barba, en: beard }
+  - { w: ごはん, es: arroz; comida, en: rice; meal }
+  - { w: たまご, es: huevo, en: egg }
+  # ── ざ行 ──
+  - { w: ひざ, es: rodilla, en: knee }
+  - { w: ざせき, es: asiento, en: seat }
+  - { w: じかん, es: tiempo, en: time }
+  - { w: かじ, es: incendio, en: fire }
+  - { w: みず, es: agua, en: water }
+  - { w: ちず, es: mapa, en: map }
+  - { w: かぜ, es: viento; resfriado, en: wind; a cold }
+  - { w: ぜんぶ, es: todo, en: all }
+  - { w: かぞく, es: familia, en: family }
+  - { w: なぞ, es: enigma, en: riddle }
+  # ── だ行 ──
+  - { w: だいがく, es: universidad, en: university }
+  - { w: からだ, es: cuerpo, en: body }
+  - { w: はなぢ, es: sangrado de nariz, en: nosebleed }
+  - { w: ちぢむ, es: encogerse, en: to shrink }
+  - { w: つづく, es: continuar, en: to continue }
+  - { w: こづつみ, es: paquete, en: parcel }
+  - { w: でんわ, es: teléfono, en: telephone }
+  - { w: そで, es: manga, en: sleeve }
+  - { w: まど, es: ventana, en: window }
+  - { w: どこ, es: dónde, en: where }
+  # ── ば行 ──
+  - { w: かばん, es: bolso, en: bag }
+  - { w: そば, es: fideos soba; al lado, en: soba noodles; beside }
+  - { w: くび, es: cuello, en: neck }
+  - { w: えび, es: gamba, en: shrimp }
+  - { w: ぶた, es: cerdo, en: pig }
+  - { w: しんぶん, es: periódico, en: newspaper }
+  - { w: なべ, es: olla, en: pot }
+  - { w: たべる, es: comer, en: to eat }
+  - { w: ぼうし, es: sombrero, en: hat }
+  - { w: ぼく, es: yo (chico), en: I (boy) }
+  # ── ぱ行 ──
+  - { w: さんぱい, es: visita al templo, en: temple visit }
+  - { w: しんぱい, es: preocupación, en: worry }
+  - { w: えんぴつ, es: lápiz, en: pencil }
+  - { w: ぴかぴか, es: reluciente, en: sparkling }
+  - { w: きっぷ, es: billete, en: ticket }
+  - { w: てんぷら, es: tempura, en: tempura }
+  - { w: ぺこぺこ, es: muerto de hambre, en: starving }
+  - { w: いっぺん, es: una vez, en: once }
+  - { w: さんぽ, es: paseo, en: walk }
+  - { w: たんぽぽ, es: diente de león, en: dandelion }
+  # ── 小さい字 (拗音・促音) ──
+  - { w: おちゃ, es: té, en: tea }
+  - { w: でんしゃ, es: tren, en: train }
+  - { w: しゅくだい, es: deberes, en: homework }
+  - { w: きゅう, es: nueve, en: nine }
+  - { w: きょう, es: hoy, en: today }
+  - { w: びょういん, es: hospital, en: hospital }
+  - { w: きって, es: sello, en: stamp }
+  - { w: がっこう, es: escuela, en: school }
+  - { w: ざっし, es: revista, en: magazine }
+  # ── ア行 ──
+  - { w: アイス, es: helado, en: ice cream }
+  - { w: インク, es: tinta, en: ink }
+  - { w: ウイスキー, es: whisky, en: whisky }
+  - { w: エアコン, es: aire acondicionado, en: air conditioner }
+  - { w: オイル, es: aceite, en: oil }
+  - { w: アニメ, es: anime, en: anime }
+  - { w: イギリス, es: Reino Unido, en: UK }
+  - { w: エレベーター, es: ascensor, en: elevator }
+  - { w: オレンジ, es: naranja, en: orange }
+  - { w: ウエスト, es: cintura, en: waist }
+  # ── カ行 ──
+  - { w: カメラ, es: cámara, en: camera }
+  - { w: ケーキ, es: pastel, en: cake }
+  - { w: キロ, es: kilo, en: kilo }
+  - { w: クラス, es: clase, en: class }
+  - { w: ケチャップ, es: kétchup, en: ketchup }
+  - { w: コーヒー, es: café, en: coffee }
+  - { w: ココア, es: cacao, en: cocoa }
+  # ── サ行 ──
+  - { w: サラダ, es: ensalada, en: salad }
+  - { w: シーツ, es: sábana, en: sheet }
+  - { w: スープ, es: sopa, en: soup }
+  - { w: スキー, es: esquí, en: ski }
+  - { w: セーター, es: jersey, en: sweater }
+  - { w: ソース, es: salsa, en: sauce }
+  - { w: ソファ, es: sofá, en: sofa }
+  - { w: セット, es: conjunto; menú, en: set }
+  - { w: セール, es: rebajas, en: sale }
+  - { w: サッカー, es: fútbol, en: soccer }
+  # ── タ行 ──
+  - { w: タクシー, es: taxi, en: taxi }
+  - { w: チーム, es: equipo, en: team }
+  - { w: チケット, es: entrada, en: ticket }
+  - { w: ツアー, es: tour, en: tour }
+  - { w: テレビ, es: televisión, en: TV }
+  - { w: テスト, es: examen, en: test }
+  - { w: トイレ, es: aseo, en: toilet }
+  - { w: トマト, es: tomate, en: tomato }
+  # ── ナ行 ──
+  - { w: ナイフ, es: cuchillo, en: knife }
+  - { w: バナナ, es: plátano, en: banana }
+  - { w: テニス, es: tenis, en: tennis }
+  - { w: ニュース, es: noticias, en: news }
+  - { w: カヌー, es: canoa, en: canoe }
+  - { w: ヌードル, es: fideos, en: noodles }
+  - { w: ネクタイ, es: corbata, en: necktie }
+  - { w: ネット, es: internet, en: internet }
+  - { w: ノート, es: cuaderno, en: notebook }
+  - { w: ピアノ, es: piano, en: piano }
+  # ── ハ行 ──
+  - { w: ハンカチ, es: pañuelo, en: handkerchief }
+  - { w: ハム, es: jamón, en: ham }
+  - { w: ヒーター, es: estufa, en: heater }
+  - { w: コーヒー, es: café, en: coffee }
+  - { w: フォーク, es: tenedor, en: fork }
+  - { w: ナイフ, es: cuchillo, en: knife }
+  - { w: ヘア, es: pelo (peinado), en: hair }
+  - { w: ヘルメット, es: casco, en: helmet }
+  - { w: ホテル, es: hotel, en: hotel }
+  - { w: ホーム, es: andén, en: platform }
+  # ── マ行 ──
+  - { w: マスク, es: mascarilla, en: mask }
+  - { w: ミルク, es: leche, en: milk }
+  - { w: ミス, es: error, en: mistake }
+  - { w: ゲーム, es: videojuego, en: game }
+  - { w: ハム, es: jamón, en: ham }
+  - { w: メニュー, es: menú, en: menu }
+  - { w: メモ, es: nota, en: memo }
+  - { w: モデル, es: modelo, en: model }
+  - { w: レモン, es: limón, en: lemon }
+  # ── ヤ行 ──
+  - { w: タイヤ, es: neumático, en: tire }
+  - { w: ヤード, es: yarda, en: yard }
+  - { w: ユーロ, es: euro, en: euro }
+  - { w: ユニフォーム, es: uniforme, en: uniform }
+  - { w: ヨガ, es: yoga, en: yoga }
+  - { w: ヨーグルト, es: yogur, en: yogurt }
+  # ── ラ行 ──
+  - { w: ラジオ, es: radio, en: radio }
+  - { w: リモコン, es: mando a distancia, en: remote control }
+  - { w: リスト, es: lista, en: list }
+  - { w: ルール, es: regla, en: rule }
+  - { w: カレー, es: curry, en: curry }
+  - { w: レストラン, es: restaurante, en: restaurant }
+  - { w: ロボット, es: robot, en: robot }
+  - { w: ホテル, es: hotel, en: hotel }
+  # ── ワ行 ──
+  - { w: ワイン, es: vino, en: wine }
+  - { w: シャワー, es: ducha, en: shower }
+  - { w: パン, es: pan, en: bread }
+  - { w: ペン, es: bolígrafo, en: pen }
+  - { w: レストラン, es: restaurante, en: restaurant }
+  # ── ガ行 ──
+  - { w: ガム, es: chicle, en: chewing gum }
+  - { w: ガイド, es: guía, en: guide }
+  - { w: ギター, es: guitarra, en: guitar }
+  - { w: ギフト, es: regalo, en: gift }
+  - { w: グラス, es: vaso, en: glass }
+  - { w: グループ, es: grupo, en: group }
+  - { w: ゲーム, es: videojuego, en: game }
+  - { w: ゲスト, es: invitado, en: guest }
+  - { w: ゴルフ, es: golf, en: golf }
+  - { w: ゴール, es: meta; gol, en: goal }
+  # ── ザ行 ──
+  - { w: ピザ, es: pizza, en: pizza }
+  - { w: デザート, es: postre, en: dessert }
+  - { w: ジュース, es: zumo, en: juice }
+  - { w: ラジオ, es: radio, en: radio }
+  - { w: ズボン, es: pantalón, en: trousers }
+  - { w: サイズ, es: talla, en: size }
+  - { w: ゼロ, es: cero, en: zero }
+  - { w: ゼリー, es: gelatina, en: jelly }
+  - { w: ゾーン, es: zona, en: zone }
+  - { w: リゾート, es: resort, en: resort }
+  # ── ダ行 ──
+  - { w: ダンス, es: baile, en: dance }
+  - { w: サラダ, es: ensalada, en: salad }
+  - { w: デパート, es: grandes almacenes, en: department store }
+  - { w: デザート, es: postre, en: dessert }
+  - { w: ドア, es: puerta, en: door }
+  - { w: ドル, es: dólar, en: dollar }
+  # ── バ行 ──
+  - { w: バス, es: autobús, en: bus }
+  - { w: バナナ, es: plátano, en: banana }
+  - { w: ビール, es: cerveza, en: beer }
+  - { w: テレビ, es: televisión, en: TV }
+  - { w: ブーツ, es: botas, en: boots }
+  - { w: ブログ, es: blog, en: blog }
+  - { w: ベッド, es: cama, en: bed }
+  - { w: ベル, es: timbre, en: bell }
+  - { w: ボール, es: pelota, en: ball }
+  - { w: ボタン, es: botón, en: button }
+  # ── パ行 ──
+  - { w: パスポート, es: pasaporte, en: passport }
+  - { w: パン, es: pan, en: bread }
+  - { w: ピアノ, es: piano, en: piano }
+  - { w: ピザ, es: pizza, en: pizza }
+  - { w: プール, es: piscina, en: pool }
+  - { w: プレゼント, es: regalo, en: present }
+  - { w: ペン, es: bolígrafo, en: pen }
+  - { w: ページ, es: página, en: page }
+  - { w: ポスト, es: buzón, en: mailbox }
+  - { w: ポケット, es: bolsillo, en: pocket }
+  # ── 小さい字・ー ──
+  - { w: シャツ, es: camisa, en: shirt }
+  - { w: キャンプ, es: acampada, en: camping }
+  - { w: ジュース, es: zumo, en: juice }
+  - { w: メニュー, es: menú, en: menu }
+  - { w: チョコ, es: chocolate, en: chocolate }
+  - { w: ショップ, es: tienda, en: shop }
+  - { w: コップ, es: vaso, en: cup }
+  - { w: ベッド, es: cama, en: bed }
+  - { w: ビール, es: cerveza, en: beer }
+  - { w: ケーキ, es: pastel, en: cake }
+# Kana sin palabras de uso común: se explican, pero no entran en las preguntas con palabras
+rare: [ヲ, ヂ, ヅ]

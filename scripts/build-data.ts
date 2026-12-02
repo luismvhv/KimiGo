@@ -8,8 +8,8 @@ import path from 'node:path';
 import YAML from 'yaml';
 import { DATA_SRC, CONTENT, OUT } from './lib/paths.ts';
 import { loadKanjidic, hex, type KdEntry } from './lib/kanjidic.ts';
-import { parseKanjiVG, samplePath, topComponents, findPhon, type KvgChar } from './lib/svg.ts';
-import { HIRAGANA, KATAKANA } from '../src/core/kana/table.ts';
+import { parseKanjiVG, samplePath, topComponents, findPhon, findRadical, type KvgChar } from './lib/svg.ts';
+import { HIRAGANA, KATAKANA, DERIVED_HIRA, DERIVED_KATA, KANA_GROUPS } from '../src/core/kana/table.ts';
 import {
   KanaItem,
   KanjiItem,
@@ -17,6 +17,9 @@ import {
   ThemeMeta,
   SurvivalWord,
   Particle,
+  FudeGroup,
+  KanaWord,
+  type KanjiItem as KanjiItemT,
   type DictCard,
   type Gloss,
   type Theme,
@@ -51,10 +54,11 @@ function buildKana() {
     hira: Record<string, Gloss>;
     kata: Record<string, Gloss>;
   };
-  const items = [
+  const basic = [
     ...HIRAGANA.map((k) => ({ ...k, script: 'hira' as const, mnemonic: mn.hira[k.char] })),
     ...KATAKANA.map((k) => ({ ...k, script: 'kata' as const, mnemonic: mn.kata[k.char] })),
-  ].map((k) =>
+  ];
+  const items = basic.map((k) =>
     KanaItem.parse({
       id: `kana.${k.char}`,
       char: k.char,
@@ -63,9 +67,59 @@ function buildKana() {
       originKanji: k.origin,
       group: k.group,
       mnemonic: k.mnemonic,
+      kind: 'basic',
       strokes: strokesOf(k.char),
     }),
   );
+  // 濁音・半濁音・小さい字: mnemotecnia generada a partir del kana base
+  const byChar = new Map(basic.map((k) => [k.char, k]));
+  const derivedMn = (d: { char: string; base: string; romaji: string; kind: string }): Gloss => {
+    const b = byChar.get(d.base);
+    if (d.char === 'ー')
+      return {
+        es: 'Raya de vocal larga (solo katakana): alarga la vocal anterior, como en コーヒー (kōhī).',
+        en: 'Long-vowel mark (katakana only): it lengthens the previous vowel, as in コーヒー (kōhī).',
+      };
+    if (d.kind === 'dakuten')
+      return {
+        es: `${d.base} (${b?.romaji}) con dakuten ゛: la consonante se vuelve sonora → ${d.romaji}.`,
+        en: `${d.base} (${b?.romaji}) with dakuten ゛: the consonant becomes voiced → ${d.romaji}.`,
+      };
+    if (d.kind === 'handakuten')
+      return {
+        es: `${d.base} (${b?.romaji}) con handakuten ゜ (un circulito): h → p → ${d.romaji}.`,
+        en: `${d.base} (${b?.romaji}) with handakuten ゜ (a small circle): h → p → ${d.romaji}.`,
+      };
+    if (d.base === 'つ' || d.base === 'ツ')
+      return {
+        es: `${d.char} pequeño (促音): no se lee; marca una pausa breve que dobla la consonante siguiente, como en きって (kitte).`,
+        en: `Small ${d.char} (促音): it isn't read; it marks a short pause that doubles the next consonant, as in きって (kitte).`,
+      };
+    return {
+      es: `${d.base} en pequeño (拗音): se lee pegado al kana anterior terminado en i: き + ${d.char} = k${d.romaji}.`,
+      en: `Small ${d.base} (拗音): read together with the previous i-kana: き + ${d.char} = k${d.romaji}.`,
+    };
+  };
+  for (const d of [
+    ...DERIVED_HIRA.map((x) => ({ ...x, script: 'hira' as const })),
+    ...DERIVED_KATA.map((x) => ({ ...x, script: 'kata' as const })),
+  ]) {
+    const b = byChar.get(d.base);
+    items.push(
+      KanaItem.parse({
+        id: `kana.${d.char}`,
+        char: d.char,
+        script: d.script,
+        romaji: d.romaji,
+        originKanji: b?.origin ?? d.char,
+        group: b?.group ?? 99,
+        mnemonic: derivedMn(d),
+        kind: d.kind,
+        base: d.base,
+        strokes: strokesOf(d.char),
+      }),
+    );
+  }
   write('kana.json', items);
   return items;
 }
@@ -123,6 +177,7 @@ function buildKanji(themes: Theme[]) {
   const survival = survRaw.words.map((w) => SurvivalWord.parse(w));
   write('survival.json', survival);
   const survChars = new Set(survival.flatMap((w) => [...w.surface].filter(isHan)));
+  const etym = YAML.parse(fs.readFileSync(path.join(CONTENT, 'kanji/etymology.yaml'), 'utf8')) as Record<string, Gloss>;
 
   // palabras de los temas por kanji (para ejemplos y orden)
   const themeWords = themes.flatMap((t) => t.stars.flatMap((s) => s.words));
@@ -192,6 +247,8 @@ function buildKanji(themes: Theme[]) {
       on: e.on,
       kun: e.kun,
       words,
+      ...(etym[c] ? { etymology: etym[c] } : {}),
+      ...(findRadical(kv) ? { radical: findRadical(kv) } : {}),
       ...(survChars.has(c) ? { survival: true } : {}),
       strokes: kv.strokes.map((d) => ({ d, pts: samplePath(d) })),
     };
@@ -268,6 +325,127 @@ async function buildDict(themes: Theme[]) {
   write('dict.json', cards);
 }
 
+// ── Grupos de Fude ───────────────────────────────────────────────────────────
+function buildGroups(kanji: KanjiItemT[]) {
+  const groups: FudeGroup[] = [];
+  const t = (es: string, en: string) => ({ es, en });
+  const kanaTitle: Record<string, [string, string]> = {
+    basic: ['Fila', 'Row'],
+    dakuten: ['Con dakuten ゛', 'With dakuten ゛'],
+    handakuten: ['Con handakuten ゜', 'With handakuten ゜'],
+    small: ['Kana pequeños', 'Small kana'],
+  };
+  for (const gdef of KANA_GROUPS) {
+    const [es, en] = kanaTitle[gdef.kind]!;
+    const script = gdef.script === 'hira' ? t('Hiragana', 'Hiragana') : t('Katakana', 'Katakana');
+    groups.push(
+      FudeGroup.parse({
+        id: gdef.id,
+        script: gdef.script,
+        ja: gdef.ja,
+        title: t(`${script.es} · ${es} ${gdef.ja}`, `${script.en} · ${en} ${gdef.ja}`),
+        chars: [...gdef.chars],
+        kind: gdef.kind,
+      }),
+    );
+  }
+  // 1º: grupos temáticos redactados
+  const g1 = YAML.parse(fs.readFileSync(path.join(CONTENT, 'kanji/groups-grade1.yaml'), 'utf8')) as {
+    groups: { id: string; chars: string; title: Gloss }[];
+  };
+  const grade1 = new Set(kanji.filter((k) => k.grade === 1).map((k) => k.char));
+  const used = new Set<string>();
+  for (const gr of g1.groups) {
+    for (const c of gr.chars) {
+      if (!grade1.has(c)) throw new Error(`groups-grade1: ${c} no es de 1º`);
+      if (used.has(c)) throw new Error(`groups-grade1: ${c} repetido`);
+      used.add(c);
+    }
+    groups.push(
+      FudeGroup.parse({
+        id: gr.id,
+        script: 'kanji',
+        ja: gr.chars,
+        title: gr.title,
+        chars: [...gr.chars],
+        grade: 1,
+        kind: 'kanji',
+      }),
+    );
+  }
+  const missing = [...grade1].filter((c) => !used.has(c));
+  if (missing.length) throw new Error(`groups-grade1: faltan ${missing.join('')}`);
+  // 2º y 3º: por radical (familias de significado), en el orden de aprendizaje
+  for (const grade of [2, 3]) {
+    const list = kanji.filter((k) => k.grade === grade).sort((a, b) => a.order - b.order);
+    const byRad = new Map<string, KanjiItemT[]>();
+    for (const k of list) {
+      const r = k.radical && k.radical !== k.char ? k.radical : '';
+      byRad.set(r, [...(byRad.get(r) ?? []), k]);
+    }
+    const chunks: { rad: string; ks: KanjiItemT[] }[] = [];
+    const rest: KanjiItemT[] = [];
+    for (const [rad, ks] of byRad) {
+      if (!rad || ks.length < 3) {
+        rest.push(...ks);
+        continue;
+      }
+      for (let i = 0; i < ks.length; i += 5) {
+        const part = ks.slice(i, i + 5);
+        if (part.length >= 3) chunks.push({ rad, ks: part });
+        else if (chunks.at(-1)?.rad === rad && chunks.at(-1)!.ks.length + part.length <= 6)
+          chunks.at(-1)!.ks.push(...part);
+        else rest.push(...part);
+      }
+    }
+    rest.sort((a, b) => a.order - b.order);
+    for (let i = 0; i < rest.length; i += 5) chunks.push({ rad: '', ks: rest.slice(i, i + 5) });
+    chunks.sort((a, b) => Math.min(...a.ks.map((k) => k.order)) - Math.min(...b.ks.map((k) => k.order)));
+    const radName = (r: string) => RADICAL_NAMES[r] ?? kanji.find((k) => k.char === r)?.keyword ?? { es: r, en: r };
+    chunks.forEach((ch, i) => {
+      const chars = ch.ks.map((k) => k.char);
+      const n = radName(ch.rad);
+      groups.push(
+        FudeGroup.parse({
+          id: `g${grade}-${i + 1}`,
+          script: 'kanji',
+          ja: chars.join(''),
+          title: ch.rad
+            ? t(`Con ${ch.rad} (${n.es})`, `With ${ch.rad} (${n.en})`)
+            : t(`Kanji de ${grade}º · ${i + 1}`, `Grade ${grade} kanji · ${i + 1}`),
+          chars,
+          grade,
+          kind: 'kanji',
+        }),
+      );
+    });
+  }
+  write('groups.json', groups);
+  console.log(`  Grupos: ${groups.length}`);
+}
+
+async function buildKanaWords() {
+  const raw = YAML.parse(fs.readFileSync(path.join(CONTENT, 'kana/words.yaml'), 'utf8')) as {
+    words: { w: string; es: string; en: string }[];
+  };
+  const eng = await loadEngine();
+  const seen = new Set<string>();
+  const out: KanaWord[] = [];
+  for (const x of raw.words) {
+    if (seen.has(x.w)) continue;
+    seen.add(x.w);
+    // palabra a palabra (sin segmentar dentro): あお → ao; la partícula を se escribe «o»
+    const romaji = eng
+      ? x.w
+          .split(' ')
+          .map((p) => eng.kanaToRomaji(p.replace(/を$/, '')) + (p.endsWith('を') ? ' o' : ''))
+          .join(' ')
+      : '';
+    out.push(KanaWord.parse({ w: x.w, gloss: { es: String(x.es), en: String(x.en) }, romaji }));
+  }
+  write('kana-words.json', out);
+}
+
 async function main() {
   console.log('Construyendo public/data…');
   const kana = buildKana();
@@ -275,6 +453,8 @@ async function main() {
   await buildDict(themes);
   for (const t of themes) write(`themes/${t.id}.json`, t);
   const kanji = buildKanji(themes);
+  buildGroups(kanji);
+  await buildKanaWords();
   const g = (n: number) => kanji.filter((k) => k.grade === n && !(k.survival && k.grade > 3)).length;
   console.log(
     `Kana: ${kana.length} · Kanji: 1º ${g(1)} · 2º ${g(2)} · 3º ${g(3)} · total ${kanji.length} · Temas: ${themes.length}`,

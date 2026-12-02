@@ -1,0 +1,84 @@
+# Origen de los kanji de 1º de primaria: qué dibujaba el carácter y cómo se relaciona con su significado.
+# Explicaciones tradicionales y de divulgación (las de algunos kanji son discutidas; se indica).
+# Para 2º y 3º la app genera la explicación a partir de los componentes (KanjiVG) hasta que se redacte.
+# review: pending
+一: { es: "Una sola raya horizontal: el número uno.", en: "A single horizontal line: the number one." }
+二: { es: "Dos rayas: dos. La de abajo es más larga, como el suelo que sostiene.", en: "Two lines: two. The lower one is longer, like the ground supporting it." }
+三: { es: "Tres rayas: tres. La del medio es la más corta.", en: "Three lines: three. The middle one is the shortest." }
+四: { es: "Antiguamente se escribía con cuatro rayas (亖). La forma actual dibujaba una boca con el aliento saliendo y se tomó prestada por sonar igual.", en: "It was once written with four lines (亖). The current form showed breath coming out of a mouth and was borrowed because it sounded the same." }
+五: { es: "Dos rayas con un aspa en medio: algo que se cruza entre el cielo y la tierra. Se usó por su sonido para el cinco.", en: "Two lines with a cross between them: something crossing between heaven and earth. It was borrowed for its sound to mean five." }
+六: { es: "Dibujaba una choza con su tejado; se tomó prestada por su sonido para el seis.", en: "It showed a hut with its roof; it was borrowed for its sound to mean six." }
+七: { es: "Una cruz que representaba cortar (como en 切). Se usó por su sonido para el siete; el último trazo se curvó para no confundirlo con 十.", en: "A cross meaning to cut (as in 切). It was borrowed for its sound for seven; the last stroke was bent so it wouldn't be confused with 十." }
+八: { es: "Dos trazos que se separan: «dividir en dos». Se usó para el ocho; en Japón se considera de buena suerte porque se abre hacia abajo, como un futuro que se ensancha.", en: "Two strokes moving apart: «to divide». It was used for eight; in Japan it's lucky because it widens downwards, like a future that opens up." }
+九: { es: "Un brazo doblado por el codo; se tomó prestado por su sonido para el nueve.", en: "An arm bent at the elbow; it was borrowed for its sound to mean nine." }
+十: { es: "Una raya vertical con un punto que se convirtió en cruz: el diez, el número que lo completa todo.", en: "A vertical line with a dot that became a cross: ten, the number that completes everything." }
+百: { es: "一 (uno) sobre 白, que aporta el sonido: «cien».", en: "一 (one) over 白, which gives the sound: «hundred»." }
+千: { es: "Una marca sobre 人 (persona), que aporta el sonido: «mil».", en: "A mark over 人 (person), which gives the sound: «thousand»." }
+円: { es: "Simplificación de 圓, «redondo». De «moneda redonda» pasó a ser el yen.", en: "A simplified form of 圓, «round». From «round coin» it became the yen." }
+年: { es: "Una persona que carga a la espalda el cereal maduro: la cosecha, que llega una vez al año.", en: "A person carrying ripe grain on their back: the harvest, which comes once a year." }
+日: { es: "El sol: un círculo con un punto en el centro que, al escribirse con pincel, se volvió cuadrado. También significa «día».", en: "The sun: a circle with a dot inside that became square when written with a brush. It also means «day»." }
+月: { es: "La luna creciente, con dos rayas dentro. También significa «mes», el ciclo de la luna.", en: "The crescent moon, with two lines inside. It also means «month», the moon's cycle." }
+火: { es: "Llamas que suben de una hoguera.", en: "Flames rising from a fire." }
+水: { es: "Una corriente de agua en el centro con gotas o remolinos a los lados.", en: "A stream of water in the middle with drops or eddies on both sides." }
+木: { es: "Un árbol: el tronco, las ramas arriba y las raíces abajo.", en: "A tree: the trunk, branches above and roots below." }
+金: { es: "Pepitas de metal (los dos puntos) enterradas bajo tierra (土) y bajo una cubierta: metal, oro, dinero.", en: "Metal nuggets (the two dots) buried in the earth (土) under a cover: metal, gold, money." }
+土: { es: "Un montón de tierra sobre el suelo (o un brote que sale de él).", en: "A mound of earth on the ground (or a sprout coming out of it)." }
+本: { es: "Un árbol (木) con una raya que marca su base: la raíz, el origen. De ahí «libro» y «auténtico».", en: "A tree (木) with a line marking its base: the root, the origin. From there «book» and «genuine»." }
+林: { es: "Dos árboles juntos: una arboleda.", en: "Two trees together: a grove." }
+森: { es: "Tres árboles: un bosque frondoso.", en: "Three trees: a dense forest." }
+竹: { es: "Dos tallos de bambú con sus hojas colgando.", en: "Two bamboo stalks with hanging leaves." }
+山: { es: "Una montaña con tres picos.", en: "A mountain with three peaks." }
+川: { es: "Tres líneas de agua que fluyen: un río.", en: "Three lines of flowing water: a river." }
+田: { es: "Un arrozal visto desde arriba, dividido en parcelas.", en: "A rice field seen from above, divided into plots." }
+石: { es: "Una piedra (口) al pie de un acantilado (厂).", en: "A stone (口) at the foot of a cliff (厂)." }
+天: { es: "Una persona grande (大) con una raya sobre la cabeza: lo que está por encima de todos, el cielo.", en: "A big person (大) with a line above the head: what is above everyone, the sky." }
+空: { es: "穴 (agujero, cueva) arriba y 工, que aporta el sonido: lo hueco y vacío, el cielo.", en: "穴 (hole, cave) on top and 工, which gives the sound: what is hollow and empty, the sky." }
+雨: { es: "Gotas de agua cayendo de las nubes bajo la bóveda del cielo.", en: "Drops of water falling from clouds under the vault of the sky." }
+気: { es: "Vapor que sube (气). La forma antigua 氣 tenía 米 (arroz): el vapor al cocerlo. Significa aire, energía, ánimo.", en: "Rising vapor (气). The old form 氣 had 米 (rice): the steam from cooking it. It means air, energy, spirit." }
+夕: { es: "La luna a medio salir: la tarde, cuando empieza a verse.", en: "The moon half-risen: the evening, when it starts to show." }
+目: { es: "Un ojo, girado en vertical.", en: "An eye, turned upright." }
+見: { es: "Un ojo (目) sobre unas piernas (儿): una persona que mira.", en: "An eye (目) on legs (儿): a person looking." }
+口: { es: "Una boca abierta. También significa «entrada», como en 出口 (salida).", en: "An open mouth. It also means «opening», as in 出口 (exit)." }
+耳: { es: "Una oreja con sus pliegues.", en: "An ear with its folds." }
+手: { es: "Una mano con los dedos abiertos.", en: "A hand with spread fingers." }
+足: { es: "La rodilla (口) sobre el pie (止): pierna y pie. También «bastar».", en: "The kneecap (口) over the foot (止): leg and foot. Also «to be enough»." }
+力: { es: "Un brazo con el músculo tenso (o un arado): fuerza.", en: "An arm with a tensed muscle (or a plow): strength." }
+立: { es: "Una persona de pie (大) sobre el suelo (一).", en: "A person standing (大) on the ground (一)." }
+人: { es: "Una persona de perfil, caminando.", en: "A person in profile, walking." }
+子: { es: "Un niño pequeño con los brazos abiertos y las piernas envueltas en pañales.", en: "A small child with open arms and legs wrapped in swaddling." }
+女: { es: "Una mujer arrodillada con los brazos cruzados.", en: "A woman kneeling with crossed arms." }
+男: { es: "Arrozal (田) y fuerza (力): quien ponía la fuerza en el campo, el hombre.", en: "Rice field (田) and strength (力): the one who put strength into the field, a man." }
+上: { es: "Una marca por encima de una línea: arriba.", en: "A mark above a line: up." }
+下: { es: "Una marca por debajo de una línea: abajo.", en: "A mark below a line: down." }
+左: { es: "Una mano izquierda que sostiene una herramienta (工): la izquierda.", en: "A left hand holding a tool (工): left." }
+右: { es: "Una mano derecha junto a una boca (口): la mano que lleva la comida, la derecha.", en: "A right hand next to a mouth (口): the hand that brings food, the right." }
+中: { es: "Un objeto atravesado por el centro (o un asta con bandera en mitad del campo): el medio, dentro.", en: "Something pierced through the center (or a flagpole in the middle of a field): the middle, inside." }
+大: { es: "Una persona con los brazos y las piernas abiertos: grande.", en: "A person with arms and legs spread wide: big." }
+小: { es: "Una línea con dos pequeñas partes a los lados: algo dividido en trocitos, pequeño.", en: "A line with two small pieces at its sides: something split into bits, small." }
+王: { es: "Una gran hacha, símbolo del poder del rey. La explicación tradicional ve tres líneas (cielo, persona y tierra) unidas por quien gobierna.", en: "A large axe, symbol of royal power. The traditional explanation sees three lines (heaven, people, earth) joined by the ruler." }
+玉: { es: "Un hilo con cuentas de jade; el punto lo distingue de 王. Significa joya, bola.", en: "A string of jade beads; the dot sets it apart from 王. It means jewel, ball." }
+白: { es: "Discutido: se explica como una bellota o el resplandor del sol. Significa blanco.", en: "Debated: explained as an acorn or the sun's glow. It means white." }
+赤: { es: "Una persona grande (大) sobre el fuego (火, deformado abajo): el rojo de una gran hoguera.", en: "A big person (大) over fire (火, altered at the bottom): the red of a great fire." }
+青: { es: "Un brote que crece (生) sobre un pozo de pigmento (井→月): el azul verdoso de las plantas jóvenes.", en: "A growing sprout (生) over a pigment well (井→月): the blue-green of young plants." }
+犬: { es: "Un perro de pie; el punto es su oreja. Se parece a 大 (grande) con una marca.", en: "A dog standing up; the dot is its ear. It looks like 大 (big) with a mark." }
+虫: { es: "Una serpiente o un gusano con la cabeza arriba: insecto, bicho.", en: "A snake or worm with its head up: insect, bug." }
+貝: { es: "Una concha de cauri con sus dos valvas. Las conchas se usaban como dinero: por eso aparece en 買 (comprar).", en: "A cowrie shell. Shells were used as money: that's why it appears in 買 (to buy)." }
+花: { es: "Hierba (艹) arriba y 化 (cambiar), que aporta el sonido: la planta que cambia al florecer.", en: "Grass (艹) on top and 化 (change), which gives the sound: the plant that changes as it blooms." }
+草: { es: "Hierba (艹) arriba y 早, que aporta el sonido: hierba.", en: "Grass (艹) on top and 早, which gives the sound: grass." }
+生: { es: "Un brote que sale de la tierra: nacer, vivir, crudo.", en: "A sprout coming out of the ground: to be born, to live, raw." }
+学: { es: "Un niño (子) bajo un techo y unas manos que le enseñan: aprender.", en: "A child (子) under a roof with hands teaching them: to learn." }
+校: { es: "Árbol (木) y 交 (cruzar), que aporta el sonido: una cerca de madera; después, la escuela.", en: "Tree (木) and 交 (to cross), which gives the sound: a wooden fence; later, school." }
+先: { es: "Un pie (止) por delante de una persona (儿): ir delante, antes. En 先生, quien nació antes: el maestro.", en: "A foot (止) ahead of a person (儿): ahead, before. In 先生, the one born before: the teacher." }
+字: { es: "Un niño (子) bajo el techo de la casa (宀): lo que nace y crece, las letras.", en: "A child (子) under the roof of a house (宀): what is born and grows, written characters." }
+文: { es: "Una persona con un dibujo tatuado en el pecho: dibujo, escritura, frase.", en: "A person with a pattern tattooed on the chest: pattern, writing, sentence." }
+名: { es: "Tarde (夕) y boca (口): en la oscuridad hay que decir el nombre para que te reconozcan.", en: "Evening (夕) and mouth (口): in the dark you must say your name to be recognized." }
+音: { es: "Una boca con algo dentro (variante de 言, palabra): el sonido que sale de ella.", en: "A mouth with something inside (a variant of 言, word): the sound coming out of it." }
+早: { es: "El sol (日) que asoma sobre el horizonte: temprano.", en: "The sun (日) peeking over the horizon: early." }
+正: { es: "Un pie (止) que va derecho hacia una meta (一): correcto, recto.", en: "A foot (止) going straight to a goal (一): correct, straight." }
+町: { es: "Arrozal (田) y 丁, que aporta el sonido: los caminos entre campos; después, el barrio, la ciudad.", en: "Rice field (田) and 丁, which gives the sound: paths between fields; later, a district, a town." }
+村: { es: "Árbol (木) y 寸 (medida, regla): un lugar con árboles y normas, la aldea.", en: "Tree (木) and 寸 (measure, rule): a place with trees and rules, a village." }
+車: { es: "Un carro visto desde arriba: el cajón en el centro y las dos ruedas unidas por el eje.", en: "A cart seen from above: the box in the middle and two wheels joined by the axle." }
+糸: { es: "Un ovillo de hilos de seda retorcidos.", en: "A skein of twisted silk threads." }
+入: { es: "Dos trazos que se juntan en punta, como algo que penetra: entrar.", en: "Two strokes meeting in a point, like something going in: to enter." }
+出: { es: "Un pie (止) que sale de un recinto: salir.", en: "A foot (止) stepping out of an enclosure: to go out." }
+休: { es: "Una persona (人) apoyada en un árbol (木): descansar.", en: "A person (人) leaning against a tree (木): to rest." }

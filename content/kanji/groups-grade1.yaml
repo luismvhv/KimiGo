@@ -1,0 +1,24 @@
+# Grupos de kanji de 1º de primaria (80), por temas como en los libros de texto japoneses.
+# 2º y 3º se agrupan automáticamente por radical (scripts/build-data.ts).
+# review: pending
+groups:
+  - { id: g1-num1, chars: 一二三四五, title: { es: "Números del 1 al 5", en: "Numbers 1–5" } }
+  - { id: g1-num2, chars: 六七八九十, title: { es: "Números del 6 al 10", en: "Numbers 6–10" } }
+  - { id: g1-big, chars: 百千円年, title: { es: "Cientos, miles, yenes y años", en: "Hundreds, thousands, yen and years" } }
+  - { id: g1-week1, chars: 日月火水, title: { es: "Los días de la semana (1)", en: "Days of the week (1)" } }
+  - { id: g1-week2, chars: 木金土, title: { es: "Los días de la semana (2)", en: "Days of the week (2)" } }
+  - { id: g1-trees, chars: 本林森竹, title: { es: "Árboles y bosques", en: "Trees and forests" } }
+  - { id: g1-land, chars: 山川田石, title: { es: "Montañas, ríos y campos", en: "Mountains, rivers and fields" } }
+  - { id: g1-sky, chars: 天空雨気夕, title: { es: "El cielo y el tiempo", en: "Sky and weather" } }
+  - { id: g1-face, chars: 目見口耳, title: { es: "La cara", en: "The face" } }
+  - { id: g1-body, chars: 手足力立, title: { es: "El cuerpo", en: "The body" } }
+  - { id: g1-people, chars: 人子女男, title: { es: "Personas", en: "People" } }
+  - { id: g1-place, chars: 上下左右中, title: { es: "Posiciones", en: "Positions" } }
+  - { id: g1-size, chars: 大小王玉, title: { es: "Grande, pequeño, rey y joya", en: "Big, small, king and jewel" } }
+  - { id: g1-color, chars: 白赤青, title: { es: "Colores", en: "Colors" } }
+  - { id: g1-animals, chars: 犬虫貝, title: { es: "Animales", en: "Animals" } }
+  - { id: g1-plants, chars: 花草生, title: { es: "Plantas y vida", en: "Plants and life" } }
+  - { id: g1-school, chars: 学校先字文, title: { es: "La escuela", en: "School" } }
+  - { id: g1-move, chars: 入出休, title: { es: "Entrar, salir y descansar", en: "Enter, exit and rest" } }
+  - { id: g1-name, chars: 名音早正, title: { es: "Nombre, sonido, temprano, correcto", en: "Name, sound, early, correct" } }
+  - { id: g1-town, chars: 町村車糸, title: { es: "Pueblo y ciudad", en: "Town and village" } }
