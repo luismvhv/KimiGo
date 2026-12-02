@@ -307,5 +307,6 @@
   "boot.error.title": "KimiGo couldn't start",
   "boot.error.text": "Something went wrong opening your data. Try again; if it persists, use «Repair».",
   "boot.repair": "Repair",
-  "boot.repairNote": "«Repair» only clears the app's cached copy and downloads it again. Your progress is not touched."
+  "boot.repairNote": "«Repair» only clears the app's cached copy and downloads it again. Your progress is not touched.",
+  "data.failed": "Couldn't load Fude data. Check your connection and retry; if it persists, use «Repair»."
 }

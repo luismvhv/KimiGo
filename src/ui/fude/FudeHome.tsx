@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { FudeGroup, SurvivalWord } from '../../core/content/schema.ts';
 import { loadGroups, loadSurvival } from '../../app/data.ts';
-import { groupProgress, profile, writing } from '../../app/store.ts';
+import { groupProgress, profile, repairApp, writing } from '../../app/store.ts';
 import { g, t } from '../../i18n/index.ts';
 import { Yolk } from '../shared/Yolk.tsx';
 import { WordRuby } from '../shared/Ruby.tsx';
@@ -82,10 +82,17 @@ export function FudeHome() {
   const [groups, setGroups] = useState<FudeGroup[]>([]);
   const [survival, setSurvival] = useState<SurvivalWord[]>([]);
   const [open, setOpen] = useState<string | undefined>();
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    void loadGroups().then(setGroups);
-    void loadSurvival().then(setSurvival);
-  }, []);
+    setFailed(false);
+    loadGroups()
+      .then(setGroups)
+      .catch(() => setFailed(true));
+    loadSurvival()
+      .then(setSurvival)
+      .catch(() => {});
+  }, [attempt]);
 
   const sections: [string, string, FudeGroup[]][] = [
     ['hira', t('fude.hira') + ' ひらがな', groups.filter((x) => x.script === 'hira')],
@@ -102,6 +109,19 @@ export function FudeHome() {
   return (
     <div class="stack">
       <h1>{t('fude.title')}</h1>
+      {failed && (
+        <div class="feedback bad" role="alert">
+          <p style={{ margin: '0 0 8px' }}>{t('data.failed')}</p>
+          <div class="row">
+            <button class="btn small" onClick={() => setAttempt((a) => a + 1)}>
+              {t('common.retry')}
+            </button>
+            <button class="btn ghost small" onClick={() => void repairApp()}>
+              {t('boot.repair')}
+            </button>
+          </div>
+        </div>
+      )}
       {next && (
         <a class="btn yolk block" href={`#/fude/g/${encodeURIComponent(next.id)}`}>
           {t('common.continue')}: <span class="ja">{next.chars.join(' ')}</span>

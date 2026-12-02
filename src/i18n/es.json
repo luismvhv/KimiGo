@@ -307,5 +307,6 @@
   "boot.error.title": "KimiGo no ha podido arrancar",
   "boot.error.text": "Ha ocurrido un error al abrir tus datos. Prueba a reintentar; si sigue igual, usa «Reparar».",
   "boot.repair": "Reparar",
-  "boot.repairNote": "«Reparar» borra solo la copia en caché de la app y la vuelve a descargar. Tu progreso no se toca."
+  "boot.repairNote": "«Reparar» borra solo la copia en caché de la app y la vuelve a descargar. Tu progreso no se toca.",
+  "data.failed": "No se han podido cargar los datos de Fude. Comprueba la conexión y reintenta; si sigue igual, usa «Reparar»."
 }

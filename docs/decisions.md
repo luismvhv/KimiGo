@@ -89,3 +89,8 @@ Si el navegador no tiene Web Speech, las lecciones sustituyen S1/S2 por dictado 
 - Cualquier otro error de arranque se muestra con su mensaje y los botones Reintentar y Reparar (borra el service worker y la caché de la app, no el progreso).
 - Test e2e que reproduce el bloqueo.
 - **Regla:** evitar subir la versión de la base de datos salvo que haga falta de verdad; cuando se suba, avisarlo en las notas de la versión.
+
+### 2026-12-02 · v0.3.2: Fude vacío («0 of 0») en el móvil
+**Causa.** GitHub Pages tenía activos dos publicadores: el workflow `deploy.yml` (app compilada) y el antiguo «Deploy from a branch» (`main` tal cual, sin compilar). En cada push ganaba el último en terminar; cuando era el segundo, la web servía el código fuente, donde `data/groups.json` no existe. El móvil seguía abriendo la app gracias al service worker, pero los datos nuevos daban 404.
+
+**Arreglo.** En Settings → Pages → Source hay que elegir **GitHub Actions** (solo el propietario puede hacerlo). Además: todos los JSON ligeros de `data/` van al precache (la app funciona sin conexión y no depende de la red para ellos) y Fude muestra un aviso con Reintentar/Reparar si no carga sus datos, en vez de quedarse vacío.

@@ -36,10 +36,10 @@ export default defineConfig({
         // la app y los datos ligeros se precachean; el diccionario y los kanji por curso se cachean al usarse
         globPatterns: [
           '**/*.{js,css,html,svg,png,woff2}',
-          'data/kana.json',
+          // todos los datos ligeros (< 1 MB) para que la app funcione sin conexión; los kanji por curso
+          // y el motor japonés se cachean al primer uso
+          'data/*.json',
           'data/themes/*.json',
-          'data/survival.json',
-          'data/families.json',
         ],
         globIgnores: ['vendor/**'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
