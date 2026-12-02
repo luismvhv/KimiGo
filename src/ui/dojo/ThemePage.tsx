@@ -1,18 +1,31 @@
+/** Un tema de Dōjō: secciones (lecciones) que se despliegan en una ruta de unidades cortas. */
 import { useEffect, useState } from 'preact/hooks';
 import type { Theme } from '../../core/content/schema.ts';
+import { graphsOf, UNIT_ICON, unitExercises } from '../../core/units/index.ts';
+import { stripRuby } from '../../core/jp/kana.ts';
 import { loadTheme } from '../../app/data.ts';
 import { db } from '../../db/index.ts';
 import { refresh, themeProgress } from '../../app/store.ts';
-import { g, t } from '../../i18n/index.ts';
+import { poolOfTheme, themeUnits, unitHref } from '../../app/units.ts';
+import { asr } from '../../engines/asr/index.ts';
+import { g, t, type Key } from '../../i18n/index.ts';
 import { go } from '../shared/router.ts';
 import { toast } from '../shared/Toast.tsx';
+import { Yolk } from '../shared/Yolk.tsx';
+import { GraphBadge } from '../shared/GraphBadge.tsx';
 
 export function ThemePage({ id }: { id: string }) {
   const [th, setTh] = useState<Theme | undefined>();
+  const [open, setOpen] = useState<string | undefined>();
   useEffect(() => void loadTheme(id).then(setTh), [id]);
   if (!th) return <p class="muted">{t('common.loading')}</p>;
   const tp = themeProgress.value.get(id);
   const activeCount = [...themeProgress.value.values()].filter((x) => x.active).length;
+  const tu = themeUnits(th);
+  const pool = poolOfTheme(th);
+  const speaking = asr().available();
+  const currentLesson = tu.all.find((u) => tu.state.get(u.id) === 'current')?.lesson;
+  const expanded = open ?? currentLesson;
 
   const toggle = async () => {
     if (!tp?.active && activeCount >= 2) return toast(t('dojo.maxActive'));
@@ -22,6 +35,8 @@ export function ThemePage({ id }: { id: string }) {
       star: tp?.star ?? 1,
       lessonsDone: tp?.lessonsDone ?? [],
       examPassed: tp?.examPassed ?? [],
+      unitsDone: tp?.unitsDone ?? [],
+      unitBest: tp?.unitBest ?? {},
       lastTouched: Date.now(),
     });
     await refresh();
@@ -58,27 +73,58 @@ export function ThemePage({ id }: { id: string }) {
         </button>
       </div>
       {th.stars.length === 0 && <p class="muted">{t('dojo.soon')}</p>}
-      {th.stars.map((s) => (
-        <div key={s.star}>
-          <h2>
-            <span class="stars">{'★'.repeat(s.star)}</span> {t('dojo.lessons')}
-          </h2>
-          <div class="list">
-            {s.lessons.map((l, i) => {
-              const done = tp?.lessonsDone.includes(l.id);
-              return (
-                <a key={l.id} class="item" href={`#/dojo/${id}/${l.id}`}>
-                  <span class="ico">{done ? '🟡' : i + 1}</span>
-                  <span>
-                    <span class="t">{g(l.title)}</span>
-                    <div class="s">{t('dojo.items', { n: l.items.length })}</div>
-                  </span>
-                </a>
-              );
-            })}
+      {tu.sections.map(({ lesson, star, units }, si) => {
+        const done = units.filter((u) => tu.state.get(u.id) === 'done').length;
+        const isOpen = expanded === lesson.id;
+        return (
+          <div class="card" key={lesson.id}>
+            <button class="section-h" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? '' : lesson.id)}>
+              <Yolk value={done / units.length} size={40} />
+              <span style={{ flex: 1 }}>
+                <span class="small muted">
+                  <span class="stars">{'★'.repeat(star)}</span> {si + 1}
+                </span>
+                <div style={{ fontWeight: 600 }}>{g(lesson.title)}</div>
+                <div class="small muted">{t('unit.progress', { n: done, total: units.length })}</div>
+              </span>
+              <span aria-hidden="true">{isOpen ? '▴' : '▾'}</span>
+            </button>
+            {isOpen && (
+              <div class="roadmap">
+                {units.map((u) => {
+                  const st = tu.state.get(u.id)!;
+                  const n = unitExercises(u, pool, { seed: 1, speaking, present: false }).length;
+                  const best = tp?.unitBest?.[u.id];
+                  const name = t(
+                    (u.kind === 'speaking' && !speaking ? 'unit.speaking.noMic' : `unit.${u.kind}`) as Key,
+                  );
+                  const graphs =
+                    u.kind === 'vocab'
+                      ? graphsOf([...u.words.map((w) => w.surface), ...u.phrases.map((p) => stripRuby(p.ja))])
+                      : [];
+                  const href = st === 'locked' ? undefined : unitHref(id, u);
+                  return (
+                    <div class="unit" data-s={st} key={u.id}>
+                      <a class="dot" href={href} aria-label={name}>
+                        {UNIT_ICON[u.kind]}
+                      </a>
+                      <GraphBadge chars={graphs} />
+                      <a href={href} style={{ flex: 1, textDecoration: 'none' }}>
+                        <span class="t">{name}</span>
+                        <div class="s">
+                          {st === 'locked'
+                            ? t('unit.locked')
+                            : `${t('unit.questions', { n })}${best !== undefined ? ' · ' + t('unit.best', { n: best, total: n }) : ''}`}
+                        </div>
+                      </a>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

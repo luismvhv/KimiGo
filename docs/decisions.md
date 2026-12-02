@@ -61,3 +61,13 @@ En Android no se graba en paralelo para la escucha A/B: el reconocedor del siste
 
 ### 2026-12-02 · Sin reconocimiento de voz
 Si el navegador no tiene Web Speech, las lecciones sustituyen S1/S2 por dictado (W3) y, en repasos, el ejercicio de habla ofrece autoevaluación tras escuchar (cuenta como Hard).
+
+### 2026-12-02 · v0.2: unidades cortas, pistas y explicaciones (feedback de Luis)
+- **Unidades de ≤ 10 preguntas.** Una lección de 34 preguntas era demasiado para practicar en ratos cortos. Ahora cada lección se despliega en una ruta de 3–4 unidades: 語 vocabulario (presenta lo nuevo + R1/W2), 聴 listening (L1, L2, L5), 読 frases (R2, W1, W5) y 話 speaking (S1/S2, o dictado W3 sin micrófono). Lógica en `src/core/units`.
+- **Superar y repetir.** Una unidad se supera con menos del 30 % de fallos (con 10 preguntas, ≤ 2). Las unidades de un tema se desbloquean en orden.
+- **Una pista por pregunta** (`hintFor`): elimina 2 de 4 opciones, coloca la primera ficha, muestra el inicio de la palabra, el texto del audio o lo repite despacio. Usarla califica la tarjeta como Hard.
+- **Explicación del error** (`explain`): qué significa lo correcto y a qué corresponde la opción elegida, la regla de la partícula (`content/grammar/particles.yaml`), la posición del orden que falló, el diff por moras con consejos, la diferencia del par mínimo, la lectura del precio.
+- **Rōmaji opcional en Dōjō** (Ajustes). El build lo calcula con el analizador de Kantoro, pero la lectura sale de las marcas `{kanji|lectura}` (日本 → nihon, no nippon) y las partículas se escriben wa/o/e.
+- **Grafías de cada unidad de vocabulario**: kana base (が → か, っ → つ) y kanji. Hasta 4 se muestran en verde/gris; si hay más, un icono 筆 con el porcentaje. Llevan a `#/fude/set/…`, desde donde «Siguiente» recorre solo ese conjunto. Los kanji de los temas fuera de 1º–3º (私, 英…) se añaden a `kanji/survival.json` para poder practicarlos.
+- **Vocabulario aprendido** (`#/words`): palabras ya practicadas, por tema o tipo, con la ficha de diccionario de Kantoro (`Analyzer.explain`) precalculada en el build (`public/data/dict.json`), porque JMdict completo pesa 16 MB.
+- El intercalado del 20–30 % dentro de la lección se elimina: lo cubre el Repaso FSRS.

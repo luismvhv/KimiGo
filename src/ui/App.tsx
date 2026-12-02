@@ -9,7 +9,10 @@ import { CharPage } from './fude/CharPage.tsx';
 import { Unpitsu } from './fude/Unpitsu.tsx';
 import { DojoHome } from './dojo/DojoHome.tsx';
 import { ThemePage } from './dojo/ThemePage.tsx';
-import { LessonPage } from './dojo/LessonPage.tsx';
+import { UnitPage } from './dojo/UnitPage.tsx';
+import { FudeSet } from './fude/FudeSet.tsx';
+import { Words } from './progress/Words.tsx';
+import type { UnitKind } from '../core/units/index.ts';
 import { ReviewSession } from './review/ReviewSession.tsx';
 import { Progress } from './progress/Progress.tsx';
 import { Settings, Credits } from './settings/Settings.tsx';
@@ -32,15 +35,18 @@ function Screen({ path }: { path: string }) {
       if (seg[1] === 'c' && seg[2]) return <CharPage char={seg[2]} />;
       if (seg[1] === 'air' && seg[2]) return <CharPage char={seg[2]} air />;
       if (seg[1] === 'unpitsu') return <Unpitsu />;
+      if (seg[1] === 'set' && seg[2]) return <FudeSet chars={[...seg[2]]} />;
       return <FudeHome />;
     case 'dojo':
-      if (seg[1] && seg[2]) return <LessonPage theme={seg[1]} lesson={seg[2]} />;
+      if (seg[1] && seg[2]) return <UnitPage theme={seg[1]} lesson={seg[2]} kind={(seg[3] ?? 'vocab') as UnitKind} />;
       if (seg[1]) return <ThemePage id={seg[1]} />;
       return <DojoHome />;
     case 'review':
       return <ReviewSession />;
     case 'progress':
       return <Progress />;
+    case 'words':
+      return <Words />;
     case 'settings':
       return <Settings />;
     case 'credits':

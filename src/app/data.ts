@@ -1,5 +1,7 @@
 /** Carga perezosa de public/data con caché en memoria. */
 import type {
+  DictCard,
+  Particle,
   KanaItem,
   KanjiItem,
   Theme,
@@ -61,3 +63,6 @@ export async function loadContentPool(): Promise<ContentPool> {
     pairs: stars.flatMap((s) => s.pairs),
   };
 }
+
+export const loadParticles = () => load<Particle[]>('particles.json');
+export const loadDict = () => load<Record<string, DictCard>>('dict.json');

@@ -103,6 +103,7 @@ export function TracePad({
   mode,
   onDone,
   hintsAllowed = true,
+  maxHints = Infinity,
   correct = true,
 }: {
   strokes: Stroke[];
@@ -110,6 +111,8 @@ export function TracePad({
   mode: 'trace' | 'free';
   onDone: (r: PadResult) => void;
   hintsAllowed?: boolean;
+  /** pistas disponibles (en Dōjō y repasos: 1 por pregunta) */
+  maxHints?: number;
   /** false = modo 空書き: sin corrección */
   correct?: boolean;
 }) {
@@ -183,7 +186,9 @@ export function TracePad({
     }
   };
 
+  const [hintCount, setHintCount] = useState(0);
   const hint = () => {
+    setHintCount((n) => n + 1);
     stats.current.hints++;
     const idx = done.length;
     fails.current[idx] = Math.max(1, fails.current[idx] ?? 0); // con pista ya no cuenta como «a la primera»
@@ -247,7 +252,7 @@ export function TracePad({
           </span>
         )}
         <span class="spacer" />
-        {correct && hintsAllowed && done.length < strokes.length && (
+        {correct && hintsAllowed && hintCount < maxHints && done.length < strokes.length && (
           <button type="button" class="btn ghost small" onClick={hint}>
             {t('common.hint')}
           </button>

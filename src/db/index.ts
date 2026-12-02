@@ -25,6 +25,9 @@ export interface ThemeProgress {
   active: boolean;
   star: Star;
   lessonsDone: string[];
+  /** unidades superadas (`L.T01.1#vocab`) y mejor nota de cada una */
+  unitsDone?: string[];
+  unitBest?: Record<string, number>;
   examPassed: Star[];
   lastTouched: number;
 }
@@ -48,6 +51,8 @@ export interface Profile {
   targets: { kanjiRead: number; kanjiWrite: number; words: number };
   asrEngine: 'webspeech' | 'cloud' | 'vosk';
   romajiTrainingWheels: boolean;
+  /** rōmaji debajo del japonés en Dōjō */
+  romajiInDojo?: boolean;
   kanaExamPassed: boolean;
   kanaExamLastFail?: number;
   studyDaysPerWeek: number;

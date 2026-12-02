@@ -267,7 +267,9 @@ Hoy (plan del día) ── Dōjō (temas → lecciones → escenas)
 | S5 | Speaking | **Escena de rol** ramificada de 4–8 turnos (personal del hotel, camarero, amigo) | Por turno, como S4 |
 | S6 | Speaking | Pares mínimos productivos (decir びょういん, no びよういん) | Conjunto cerrado |
 
-**Estructura de una lección (~20 min):**
+**Estructura de una lección (v0.2):** la lección es una sección del tema que se despliega en una **ruta de unidades cortas** (≤ 10 preguntas, 3–5 min): 語 vocabulario (presentación + R1/W2) → 聴 listening (L1, L2, L5) → 読 frases (R2, W1, W5) → 話 speaking (S1/S2; sin micrófono, dictado W3). Cada unidad se supera con menos de 3 fallos de 10; si no, se repite. Una pista por pregunta (cuenta como Hard en FSRS) y explicación del porqué en cada error. El intercalado lo cubre el Repaso.
+
+**Estructura original de una lección (~20 min, sustituida en v0.2):**
 
 1. Presentación de 5–8 ítems nuevos con audio, imagen o emoji y contexto.
 2. Práctica guiada: reconocer → comprender → producir (R/L → W → S).
@@ -683,7 +685,7 @@ Calendario alineado con el aprendizaje: **la Fase 3 deja el MVP en uso al final 
 | **F0** Spikes y cimientos | 🟡 | Vite 8 + TS estricto + Preact 11 + Signals, PWA (`vite-plugin-pwa`), ESLint + Prettier, Vitest, Playwright; CI (`ci.yml`) y despliegue a Pages (`deploy.yml`); `sync-engine.ts`; spikes 1 (KanjiVG), 2 (motor en worker) y 6 (IndexedDB compartida) resueltos | Spikes 3 (Web Speech en Chrome Android), 4 (Vosk con gramática) y 5 (TTS) necesitan un móvil real o claves: documentados como pendientes. Instalar en Android desde Pages (requiere activar Pages) |
 | **F1** Datos y SRS | ✅ | Pipeline: 46 + 46 kana y 440 kanji de 1º–3º + 20 de supervivencia, con trazos (32 puntos), componentes, familias fonéticas y orden topológico; schemas zod y validador; Dexie + copia JSON; FSRS con facetas y calificación implícita; sesión de repaso | — |
 | **F2** Fude v1 | ✅ | Motor de trazos (orden, dirección, forma) con tests sintéticos ≥ 95 %; etapas a–f con aceleración y retroceso; 運筆; ruta Kana por grupos con kanji de origen y mnemotecnias; ficha de kanji (componentes, familia, palabras, mnemotecnia propia); 空書き; examen de kana que apaga el rōmaji | Microlecciones de ortografía (dakuten, yōon, っ) como ejercicios propios; tests con trazos reales grabados a mano |
-| **F3** Dōjō v1 + MVP | ✅ | Ejercicios R1, R2, W1, W2, W3, W5, L1, L2, L5, S1, S2 (+ KR, KM, TRACE para repaso); reproductor de lecciones con intercalado; furigana dinámica; speaking con Web Speech, normalización con el motor de Kantoro, moras, diff y consejos; contenido T1, T2, T3, T13 ★1; plan del día v0 | Audio pregenerado (de momento `speechSynthesis`); conjunto dorado con grabaciones reales |
+| **F3** Dōjō v1 + MVP | ✅ (v0.2: unidades cortas) | Ejercicios R1, R2, W1, W2, W3, W5, L1, L2, L5, S1, S2 (+ KR, KM, TRACE para repaso); reproductor de lecciones con intercalado; furigana dinámica; speaking con Web Speech, normalización con el motor de Kantoro, moras, diff y consejos; contenido T1, T2, T3, T13 ★1; plan del día v0 | Audio pregenerado (de momento `speechSynthesis`); conjunto dorado con grabaciones reales |
 | **F4** Plan, ritmo, progreso | 🟡 | Generador del plan, ritmo adaptativo (con `simulate-learner` en verde), semáforo semanal, sellos de estación, racha con protector, modos calma/turbo, previsión de repasos | Informe semanal exportable; mini-quiz de temas dormidos |
 | **F5** Exámenes | 🟡 | Núcleo de colocación (Elo + EAP, ≥ 80 % de acierto simulado), reglas de aprobado y cooldown | Pantallas de colocación, ascenso de ★, 級 y repaso semanal |
 | **F6** Escenas y speaking avanzado | ⬜ | Interfaz `AsrEngine` lista para Cloud STT y Vosk; grabación A/B en escritorio | Motor de escenas, S3–S6, L3–L4, adaptadores Cloud/Vosk |
@@ -947,5 +949,6 @@ Lee docs/PLAN.md antes de cualquier tarea. Trabaja solo en la fase indicada (§1
 | 2026-12-02 | El `ja` del contenido marca los kanji como `{base\|lectura}`; el validador comprueba marcas, kana y lectura de kuromoji (con `readingOverride` justificado) | Furigana dinámica sin ambigüedad y validación sin depender del analizador | F1 |
 | 2026-12-02 | TTS v1 = `speechSynthesis` ja-JP; el audio pregenerado espera al spike 5 | Sin clave de Google Cloud ni VOICEVOX en el entorno | F3 |
 | 2026-12-02 | Colocación con constante de escala D = 1,7 y estimación final EAP | Con la fórmula literal (D = 1) la simulación daba 76 % de acierto de escalón (< 80 %) | F5 |
+| 2026-12-02 | v0.2 (feedback de Luis): cada lección se divide en una ruta de **unidades de ≤ 10 preguntas** por tipo (語 vocabulario · 聴 listening · 読 frases · 話 speaking); se supera con < 3 fallos de 10 y se desbloquean en orden. 1 pista por pregunta, explicación de cada error, rōmaji opcional en Dōjō, grafías necesarias enlazadas con Fude y pantalla de vocabulario con ficha de Kantoro | 34 preguntas por lección era demasiado para sesiones cortas; ver el avance y saber por qué fallas motiva más | F3 |
 | 2026-12-02 | Los nuevos se planifican para acabar 14 días antes del objetivo | Con el margen, el aprendiz medio y el lento llegan a 440; sin él, el medio se quedaba en 437 | F4 |
 | | | | |

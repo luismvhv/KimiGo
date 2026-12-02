@@ -4,6 +4,7 @@ import { planDay, type Block } from '../../core/planner/index.ts';
 import { isDue } from '../../core/srs/index.ts';
 import { HIRAGANA, KATAKANA } from '../../core/kana/table.ts';
 import { loadKanjiGrade, loadTheme, loadThemeIndex } from '../../app/data.ts';
+import { themeUnits, unitHref } from '../../app/units.ts';
 import { paceToday } from '../../app/stats.ts';
 import { cards, days, profile, streak, themeProgress, today, writing } from '../../app/store.ts';
 import { g, t, type Key } from '../../i18n/index.ts';
@@ -45,12 +46,29 @@ export function Today() {
           .filter((x) => x.starsAvailable.length)
           .slice(0, 1)
           .map((x) => x.id);
-      const nextLessons: { theme: string; lesson: string; minutes: number; title: Gloss }[] = [];
+      // siguiente unidad corta de cada tema activo
+      const nextLessons: {
+        theme: string;
+        lesson: string;
+        minutes: number;
+        title: Gloss;
+        kind: string;
+        href: string;
+      }[] = [];
       for (const id of active.slice(0, 2)) {
         const th = await loadTheme(id);
-        const done = new Set(themeProgress.value.get(id)?.lessonsDone ?? []);
-        const l = th.stars.flatMap((s) => s.lessons).find((x) => !done.has(x.id));
-        if (l) nextLessons.push({ theme: id, lesson: l.id, minutes: 20, title: l.title });
+        const tu = themeUnits(th);
+        const u = tu.all.find((x) => tu.state.get(x.id) === 'current');
+        const l = th.stars.flatMap((s) => s.lessons).find((x) => x.id === u?.lesson);
+        if (u && l)
+          nextLessons.push({
+            theme: id,
+            lesson: l.id,
+            minutes: 5,
+            title: l.title,
+            kind: u.kind,
+            href: unitHref(id, u),
+          });
       }
       const out = planDay({
         dueReviews: due,
@@ -74,8 +92,12 @@ export function Today() {
             };
           if (b.kind === 'lesson') {
             const [th, l] = (b.ref ?? '').split('/');
-            const nl = nextLessons.find((x) => x.lesson === l);
-            return { ...b, href: `#/dojo/${th}/${l}`, label: t('block.lesson', { title: g(nl?.title) }) };
+            const nl = nextLessons.find((x) => x.theme === th && x.lesson === l);
+            return {
+              ...b,
+              href: nl?.href ?? `#/dojo/${th}`,
+              label: `${t('block.lesson', { title: g(nl?.title) })} · ${t(`unit.${nl?.kind ?? 'vocab'}` as Key)}`,
+            };
           }
           return { ...b, href: '#/dojo', label: t(`block.${b.kind}` as Key) };
         }),

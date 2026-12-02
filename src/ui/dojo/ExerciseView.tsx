@@ -1,8 +1,13 @@
-/** Pinta un ejercicio y devuelve su resultado. La corrección se apoya en src/core. */
+/**
+ * Pinta un ejercicio y devuelve su resultado. Una pista por pregunta y, si fallas, la explicación
+ * de por qué. La corrección, las pistas y las explicaciones vienen de src/core.
+ */
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { signal } from '@preact/signals';
 import * as wanakana from 'wanakana';
 import type { Exercise } from '../../core/exercises/index.ts';
-import type { Gloss } from '../../core/content/schema.ts';
+import { explain, hintFor, type Explanation, type Given, type Hint, type Var } from '../../core/exercises/feedback.ts';
+import type { Gloss, Particle } from '../../core/content/schema.ts';
 import {
   alignMoras,
   bestMatch,
@@ -20,6 +25,7 @@ import { startRecording } from '../../engines/asr/recorder.ts';
 import { speak } from '../../engines/tts/index.ts';
 import { g, lang, t, type Key } from '../../i18n/index.ts';
 import { profile } from '../../app/store.ts';
+import { loadParticles } from '../../app/data.ts';
 import { Ruby, WordRuby } from '../shared/Ruby.tsx';
 import { Speaker } from '../shared/Speaker.tsx';
 import { TracePad } from '../fude/TracePad.tsx';
@@ -33,19 +39,28 @@ export interface ExResult {
   detail?: unknown;
 }
 
-type Fin = (r: Omit<ExResult, 'ms'>) => void;
+type Fin = (r: Omit<ExResult, 'ms' | 'hints'> & { given?: Given }) => void;
+
+const particles = signal<Map<string, Particle>>(new Map());
+void loadParticles()
+  .then((ps) => (particles.value = new Map(ps.map((p) => [p.p, p]))))
+  .catch(() => {});
+
+const fmt = (v: Var): string => (typeof v === 'object' ? g(v as Gloss) : String(v));
 
 function Choice({
   options,
   answer,
   render,
   onFinish,
+  off,
   ja = false,
 }: {
   options: unknown[];
   answer: number;
   render: (o: unknown) => preact.ComponentChildren;
   onFinish: Fin;
+  off: number[];
   ja?: boolean;
 }) {
   const [picked, setPicked] = useState<number | undefined>();
@@ -57,10 +72,20 @@ function Choice({
           key={i}
           class={`option ${ja ? 'ja' : ''}`}
           disabled={picked !== undefined}
-          data-state={picked === undefined ? undefined : i === answer ? 'right' : i === picked ? 'wrong' : undefined}
+          data-state={
+            picked === undefined
+              ? off.includes(i)
+                ? 'off'
+                : undefined
+              : i === answer
+                ? 'right'
+                : i === picked
+                  ? 'wrong'
+                  : undefined
+          }
           onClick={() => {
             setPicked(i);
-            onFinish({ correct: i === answer, attempts: 1, hints: 0, score: i === answer ? 1 : 0 });
+            onFinish({ correct: i === answer, attempts: 1, score: i === answer ? 1 : 0, given: i });
           }}
         >
           {render(o)}
@@ -105,7 +130,7 @@ function KanaInput({ onSubmit, placeholder }: { onSubmit: (v: string) => void; p
   );
 }
 
-function Diff({ diff }: { diff: DiffOp[] }) {
+export function Diff({ diff }: { diff: DiffOp[] }) {
   return (
     <div class="ja" aria-label="diff">
       {diff.map((d, i) =>
@@ -131,9 +156,17 @@ function Diff({ diff }: { diff: DiffOp[] }) {
   );
 }
 
-function SpeakEx({ ex, onFinish }: { ex: Extract<Exercise, { type: 'S1' | 'S2' }>; onFinish: Fin }) {
+function SpeakEx({
+  ex,
+  onFinish,
+  hinted,
+}: {
+  ex: Extract<Exercise, { type: 'S1' | 'S2' }>;
+  onFinish: Fin;
+  hinted: boolean;
+}) {
   const engine = asr();
-  const [state, setState] = useState<'idle' | 'listening' | 'done'>('idle');
+  const [state, setState] = useState<'idle' | 'listening'>('idle');
   const [attempts, setAttempts] = useState(0);
   const [res, setRes] = useState<
     { score: number; heard: string; diff: DiffOp[]; v: ReturnType<typeof verdict> } | undefined
@@ -148,7 +181,7 @@ function SpeakEx({ ex, onFinish }: { ex: Extract<Exercise, { type: 'S1' | 'S2' }
   const listen = async () => {
     setErr(undefined);
     setState('listening');
-    const rec = android ? undefined : await startRecording(); // en Android el reconocedor necesita el micrófono en exclusiva
+    const rec = android ? undefined : await startRecording();
     try {
       const r = await engine.recognizeOnce({ maxAlternatives: 5 });
       setMine(await rec?.stop());
@@ -165,7 +198,6 @@ function SpeakEx({ ex, onFinish }: { ex: Extract<Exercise, { type: 'S1' | 'S2' }
         onFinish({
           correct: v === 'correct',
           attempts: n,
-          hints: 0,
           score: m.score,
           detail: { heard: r.alternatives, diff: m.diff },
         });
@@ -181,7 +213,11 @@ function SpeakEx({ ex, onFinish }: { ex: Extract<Exercise, { type: 'S1' | 'S2' }
   return (
     <div class="stack">
       <div class="big-ja">
-        {ex.type === 'S2' || attempts > 0 ? <Ruby text={ex.ja} /> : <span class="muted">・・・</span>}
+        {ex.type === 'S2' || attempts > 0 || hinted ? (
+          <Ruby text={ex.ja} romaji={ex.romaji} />
+        ) : (
+          <span class="muted">・・・</span>
+        )}
       </div>
       <Speaker text={ex.say} auto={ex.type === 'S1'} />
       {!supported ? (
@@ -193,7 +229,7 @@ function SpeakEx({ ex, onFinish }: { ex: Extract<Exercise, { type: 'S1' | 'S2' }
             onClick={() => {
               if (finished.current) return;
               finished.current = true;
-              onFinish({ correct: true, attempts: 1, hints: 1, score: 0.85 });
+              onFinish({ correct: true, attempts: 2, score: 0.85 });
             }}
           >
             {t('speak.selfOk')}
@@ -241,10 +277,17 @@ function SpeakEx({ ex, onFinish }: { ex: Extract<Exercise, { type: 'S1' | 'S2' }
   );
 }
 
-export function ExerciseBody({ ex, onFinish }: { ex: Exercise; onFinish: Fin }) {
-  const [typed, setTyped] = useState<{ ok: boolean; got: string; expected: string; diff?: DiffOp[] } | undefined>();
+function ExerciseBody({ ex, onFinish, hint }: { ex: Exercise; onFinish: Fin; hint?: Hint }) {
+  const [typed, setTyped] = useState<{ ok: boolean } | undefined>();
   const [built, setBuilt] = useState<number[]>([]);
   const wheels = profile.value?.romajiTrainingWheels ?? true;
+  const off = hint?.kind === 'eliminate' ? hint.indices : [];
+
+  // pista de fichas: coloca la primera
+  useEffect(() => {
+    if (hint?.kind === 'firstTile' && ex.type === 'W1' && !built.includes(hint.index))
+      setBuilt([hint.index, ...built.filter((i) => i !== hint.index)]);
+  }, [hint]);
 
   switch (ex.type) {
     case 'present': {
@@ -254,15 +297,23 @@ export function ExerciseBody({ ex, onFinish }: { ex: Exercise; onFinish: Fin }) 
         <div class="stack">
           <span class="pill yolk">{t('ex.present')}</span>
           {'emoji' in it && it.emoji && <div style={{ fontSize: '2.4rem' }}>{it.emoji}</div>}
-          <div class="big-ja">{isP ? <Ruby text={it.ja} /> : <WordRuby surface={it.surface} kana={it.kana} />}</div>
-          {wheels && <div class="muted small">{wanakana.toRomaji(isP ? it.kana : it.kana)}</div>}
+          <div class="big-ja">
+            {isP ? (
+              <Ruby text={it.ja} romaji={it.romaji} />
+            ) : (
+              <WordRuby surface={it.surface} kana={it.kana} romaji={it.romaji} />
+            )}
+          </div>
+          {wheels && !profile.value?.romajiInDojo && (
+            <div class="muted small">{it.romaji ?? wanakana.toRomaji(it.kana)}</div>
+          )}
           <div style={{ fontSize: '1.15rem' }}>{g(it.gloss)}</div>
           {isP && it.note && <p class="feedback mid small">{g(it.note)}</p>}
-          <Speaker text={isP ? it.kana : it.kana} auto />
+          <Speaker text={it.kana} auto />
           <button
             class="btn block"
             style={{ marginTop: 18 }}
-            onClick={() => onFinish({ correct: true, attempts: 1, hints: 0, score: 1 })}
+            onClick={() => onFinish({ correct: true, attempts: 1, score: 1 })}
           >
             {t('common.continue')}
           </button>
@@ -273,32 +324,32 @@ export function ExerciseBody({ ex, onFinish }: { ex: Exercise; onFinish: Fin }) 
       return (
         <>
           <div class="big-ja">
-            <WordRuby surface={ex.word.surface} kana={ex.word.kana} />
+            <WordRuby surface={ex.word.surface} kana={ex.word.kana} romaji={ex.word.romaji} />
           </div>
-          <Choice options={ex.options} answer={ex.answer} render={glossR} onFinish={onFinish} />
+          <Choice options={ex.options} answer={ex.answer} render={glossR} onFinish={onFinish} off={off} />
         </>
       );
     case 'R2':
       return (
         <>
           <div class="big-ja">
-            <Ruby text={ex.phrase.ja} />
+            <Ruby text={ex.phrase.ja} romaji={ex.phrase.romaji} />
           </div>
-          <Choice options={ex.options} answer={ex.answer} render={glossR} onFinish={onFinish} />
+          <Choice options={ex.options} answer={ex.answer} render={glossR} onFinish={onFinish} off={off} />
         </>
       );
     case 'L1':
       return (
         <>
           <Speaker text={ex.say} auto />
-          <Choice options={ex.options} answer={ex.answer} render={glossR} onFinish={onFinish} />
+          <Choice options={ex.options} answer={ex.answer} render={glossR} onFinish={onFinish} off={off} />
         </>
       );
     case 'KM':
       return (
         <>
           <div class="huge">{ex.kanji.char}</div>
-          <Choice options={ex.options} answer={ex.answer} render={glossR} onFinish={onFinish} />
+          <Choice options={ex.options} answer={ex.answer} render={glossR} onFinish={onFinish} off={off} />
         </>
       );
     case 'KR':
@@ -309,7 +360,11 @@ export function ExerciseBody({ ex, onFinish }: { ex: Exercise; onFinish: Fin }) 
             options={ex.options}
             answer={ex.answer}
             render={(o) => String(o)}
-            onFinish={(r) => (speak(ex.kana.char), onFinish(r))}
+            off={off}
+            onFinish={(r) => {
+              void speak(ex.kana.char);
+              onFinish(r);
+            }}
           />
         </>
       );
@@ -321,6 +376,7 @@ export function ExerciseBody({ ex, onFinish }: { ex: Exercise; onFinish: Fin }) 
             options={['a', 'b']}
             answer={ex.answer === 'a' ? 0 : 1}
             ja
+            off={off}
             render={(o) => (
               <span>
                 {ex.pair[o as 'a' | 'b']}{' '}
@@ -336,7 +392,7 @@ export function ExerciseBody({ ex, onFinish }: { ex: Exercise; onFinish: Fin }) 
         <>
           <div class="big-ja">
             {ex.before}
-            <span style={{ borderBottom: '2px solid var(--yolk)', padding: '0 0.6em' }}>{'\u3000'}</span>
+            <span style={{ borderBottom: '2px solid var(--yolk)', padding: '0 0.6em' }}>{'　'}</span>
             {ex.after}
           </div>
           <div class="muted">{g(ex.gloss)}</div>
@@ -344,7 +400,8 @@ export function ExerciseBody({ ex, onFinish }: { ex: Exercise; onFinish: Fin }) 
             options={ex.options}
             answer={ex.options.indexOf(ex.answer)}
             render={(o) => String(o)}
-            onFinish={onFinish}
+            off={off}
+            onFinish={(r) => onFinish({ ...r, given: ex.options[r.given as number] })}
             ja
           />
         </>
@@ -353,8 +410,8 @@ export function ExerciseBody({ ex, onFinish }: { ex: Exercise; onFinish: Fin }) 
       const answer = built.map((i) => ex.tiles[i]!);
       const check = () => {
         const ok = answer.join('') === ex.answer.join('');
-        setTyped({ ok, got: answer.join(' '), expected: ex.answer.join(' ') });
-        onFinish({ correct: ok, attempts: 1, hints: 0, score: ok ? 1 : 0 });
+        setTyped({ ok });
+        onFinish({ correct: ok, attempts: 1, score: ok ? 1 : 0, given: answer });
       };
       return (
         <>
@@ -390,7 +447,6 @@ export function ExerciseBody({ ex, onFinish }: { ex: Exercise; onFinish: Fin }) 
               {t('common.check')}
             </button>
           )}
-          {typed && !typed.ok && <p class="feedback bad ja">{typed.expected}</p>}
         </>
       );
     }
@@ -399,32 +455,25 @@ export function ExerciseBody({ ex, onFinish }: { ex: Exercise; onFinish: Fin }) 
       const submit = (v: string) => {
         if (typed) return;
         const got = normalizeKana(v);
-        let best = { score: 0, target: ex.accepted[0] ?? '', diff: [] as DiffOp[] };
+        let best = 0;
         for (const a of ex.accepted) {
           const tm = toMoras(normalizeKana(a));
-          const { dist, diff } = alignMoras(tm, toMoras(got));
-          const score = tm.length ? Math.max(0, 1 - dist / tm.length) : 0;
-          if (score > best.score || !best.diff.length) best = { score, target: a, diff };
+          const { dist } = alignMoras(tm, toMoras(got));
+          best = Math.max(best, tm.length ? Math.max(0, 1 - dist / tm.length) : 0);
         }
-        const ok = ex.type === 'W2' ? best.score === 1 : best.score >= 0.85;
-        setTyped({ ok, got: v, expected: best.target, diff: best.diff });
-        onFinish({ correct: ok, attempts: 1, hints: 0, score: best.score, detail: { typed: v } });
+        const ok = ex.type === 'W2' ? best === 1 : best >= 0.85;
+        setTyped({ ok });
+        onFinish({ correct: ok, attempts: 1, score: best, detail: { typed: v }, given: v });
       };
       return (
         <>
           {ex.type === 'W2' ? <div style={{ fontSize: '1.2rem' }}>{g(ex.gloss)}</div> : <Speaker text={ex.say} auto />}
           <p class="small muted">{t('ex.W2.help')}</p>
           <KanaInput onSubmit={submit} placeholder={ex.type === 'W2' ? 'ひらがな' : '…'} />
-          {typed && (
-            <div class={`feedback ${typed.ok ? 'ok' : 'bad'}`}>
-              {typed.diff && <Diff diff={typed.diff} />}
-              {!typed.ok && <div class="ja">→ {typed.expected}</div>}
-            </div>
-          )}
         </>
       );
     }
-    case 'L5': {
+    case 'L5':
       return (
         <>
           <Speaker text={ex.say} auto />
@@ -439,8 +488,8 @@ export function ExerciseBody({ ex, onFinish }: { ex: Exercise; onFinish: Fin }) 
                 ),
               );
               const ok = v === ex.answer;
-              setTyped({ ok, got: String(v), expected: formatYen(ex.answer) });
-              onFinish({ correct: ok, attempts: 1, hints: 0, score: ok ? 1 : 0 });
+              setTyped({ ok });
+              onFinish({ correct: ok, attempts: 1, score: ok ? 1 : 0, given: String(v) });
             }}
           >
             <div class="row">
@@ -453,13 +502,12 @@ export function ExerciseBody({ ex, onFinish }: { ex: Exercise; onFinish: Fin }) 
               {t('common.check')}
             </button>
           </form>
-          {typed && <p class={`feedback ${typed.ok ? 'ok' : 'bad'} ja`}>{typed.expected}</p>}
+          {typed && <p class={`feedback ${typed.ok ? 'ok' : 'bad'} ja`}>{formatYen(ex.answer)}</p>}
         </>
       );
-    }
     case 'S1':
     case 'S2':
-      return <SpeakEx ex={ex} onFinish={onFinish} />;
+      return <SpeakEx ex={ex} onFinish={onFinish} hinted={hint?.kind === 'text'} />;
     case 'TRACE':
       return (
         <>
@@ -477,14 +525,14 @@ export function ExerciseBody({ ex, onFinish }: { ex: Exercise; onFinish: Fin }) 
             strokes={ex.strokes}
             guide="none"
             mode="free"
+            maxHints={1}
             onDone={(r) => {
               const s = charScore(r.firstTryOk, r.total);
               onFinish({
                 correct: s >= 0.6,
                 attempts: s === 1 ? 1 : 2,
-                hints: r.hints,
                 score: s,
-                detail: { errors: r.errors.map((e) => e.kind) },
+                detail: { errors: r.errors.map((e) => e.kind), hints: r.hints },
               });
             }}
           />
@@ -493,26 +541,79 @@ export function ExerciseBody({ ex, onFinish }: { ex: Exercise; onFinish: Fin }) 
   }
 }
 
+function Why({ e }: { e: Explanation }) {
+  return (
+    <div class="why" role="status">
+      {e.lines.map((l, i) => (
+        <p key={i}>{t(l.key as Key, Object.fromEntries(Object.entries(l.vars ?? {}).map(([k, v]) => [k, fmt(v)])))}</p>
+      ))}
+      {e.diff && e.diff.some((d) => d.op !== 'ok') && <Diff diff={e.diff} />}
+      {e.tips?.map((tp) => (
+        <p key={tp} class="small">
+          💡 {t(`tip.${tp}` as Key)}
+        </p>
+      ))}
+    </div>
+  );
+}
+
 export function ExerciseView({ ex, onDone }: { ex: Exercise; onDone: (r: ExResult) => void }) {
   const t0 = useRef(performance.now());
-  const [result, setResult] = useState<ExResult | undefined>();
+  const [result, setResult] = useState<(ExResult & { why?: Explanation }) | undefined>();
+  const [hint, setHint] = useState<Hint | undefined>();
   useEffect(() => {
     t0.current = performance.now();
     setResult(undefined);
+    setHint(undefined);
   }, [ex]);
-  const finish: Fin = (r) => {
-    const full = { ...r, ms: Math.round(performance.now() - t0.current) };
+  const available = ex.type === 'present' || ex.type === 'TRACE' ? undefined : hintFor(ex, Math.round(t0.current));
+
+  const finish: Fin = ({ given, ...r }) => {
+    const hints = ex.type === 'TRACE' ? (((r.detail as { hints?: number })?.hints ?? 0) as number) : hint ? 1 : 0;
+    const full = { ...r, hints, ms: Math.round(performance.now() - t0.current) };
     if (ex.type === 'present') return onDone(full);
-    setResult(full);
+    const why = r.correct ? undefined : explain(ex, given ?? '', { particles: particles.value, native: lang.value });
+    setResult({ ...full, why });
   };
+
+  const useHint = () => {
+    if (!available || hint) return;
+    setHint(available);
+    if (available.kind === 'slow' || (available.kind === 'text' && available.slow)) {
+      const say = 'say' in ex ? ex.say : undefined;
+      if (say) void speak(say, 0.6);
+    }
+  };
+
   return (
     <div class="stack" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
       {ex.type !== 'present' && <div class="prompt">{t(`ex.${ex.type}` as Key)}</div>}
-      <ExerciseBody ex={ex} onFinish={finish} />
+      <ExerciseBody ex={ex} onFinish={finish} hint={hint} />
+      {available && !result && (
+        <div class="hint-row">
+          {!hint ? (
+            <button type="button" class="btn ghost small" onClick={useHint}>
+              💡 {t('common.hint')}
+            </button>
+          ) : (
+            <span class="hint-box">
+              {hint.kind === 'text'
+                ? hint.text
+                : hint.kind === 'slow'
+                  ? t('hint.slow')
+                  : hint.kind === 'firstTile'
+                    ? t('hint.firstTile')
+                    : t('common.hintUsed')}
+            </span>
+          )}
+        </div>
+      )}
+      {result?.why && <Why e={result.why} />}
       {result && (
         <div class="footer-actions">
           <div class={`feedback ${result.correct ? 'ok' : 'bad'}`} style={{ flex: 2, margin: 0 }} role="status">
             {result.correct ? t('common.correct') : t('common.wrong')}
+            {result.hints > 0 && <span class="small muted"> · {t('common.hintUsed')}</span>}
           </div>
           <button class="btn yolk" autoFocus onClick={() => onDone(result)}>
             {t('common.continue')}

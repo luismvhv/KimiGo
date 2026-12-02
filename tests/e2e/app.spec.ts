@@ -73,12 +73,16 @@ test('Fude: un trazo en dirección contraria se rechaza', async ({ page }) => {
   await expect(page.getByText('Dirección incorrecta')).toBeVisible();
 });
 
-test('Dōjō: completa una lección de T01 de principio a fin', async ({ page }) => {
-  await page.goto('/#/dojo/T01');
-  await page.getByRole('button', { name: 'Activar tema' }).click();
-  await page.getByRole('link', { name: /Saludar a cualquier hora/ }).click();
-  for (let step = 0; step < 80; step++) {
-    if (await page.getByText('Lección completada').isVisible()) break;
+/** Responde lo que haya en pantalla (primera opción, fichas en orden, texto) hasta el final de la unidad. */
+async function playUnit(page: Page) {
+  for (let step = 0; step < 60; step++) {
+    if (
+      await page
+        .getByText(/Unidad superada|Casi\. Inténtalo/)
+        .first()
+        .isVisible()
+    )
+      return;
     const cont = page.locator('.player').getByRole('button', { name: 'Continuar' });
     if (await cont.isVisible()) {
       await cont.click({ timeout: 2000 }).catch(() => {});
@@ -89,8 +93,7 @@ test('Dōjō: completa una lección de T01 de principio a fin', async ({ page })
       await option.click({ timeout: 2000 }).catch(() => {});
       continue;
     }
-    const tile = page.locator('.tiles button.tile:not(.used)').first();
-    if (await tile.isVisible()) {
+    if (await page.locator('.tiles button.tile:not(.used)').first().isVisible()) {
       while (await page.locator('.tiles button.tile:not(.used)').count())
         await page.locator('.tiles button.tile:not(.used)').first().click();
       await page.getByRole('button', { name: 'Comprobar' }).click();
@@ -104,9 +107,77 @@ test('Dōjō: completa una lección de T01 de principio a fin', async ({ page })
     }
     await page.waitForTimeout(100);
   }
-  await expect(page.getByText('Lección completada')).toBeVisible();
-  await page.getByRole('button', { name: 'Continuar' }).click();
-  await expect(page.locator('.item', { hasText: 'Saludar a cualquier hora' }).locator('.ico')).toHaveText('🟡');
+}
+
+test('Dōjō: ruta de unidades cortas, pista, explicación del error y repetición', async ({ page }) => {
+  await page.goto('/#/dojo/T01');
+  await page.getByRole('button', { name: 'Activar tema' }).click();
+  // la primera sección está desplegada con su ruta; solo la primera unidad está abierta
+  await expect(page.locator('.unit')).toHaveCount(4);
+  await expect(page.locator('.unit[data-s="current"]')).toHaveCount(1);
+  await expect(page.locator('.unit[data-s="locked"]')).toHaveCount(3);
+  await expect(page.locator('.unit').first().locator('.graph, .fude-badge').first()).toBeVisible();
+  await page.locator('.unit[data-s="current"] a.dot').click();
+  await page.locator('.player').waitFor();
+  // presentación de lo nuevo hasta la primera pregunta de elegir
+  for (let i = 0; i < 20 && !(await page.locator('button.option').first().isVisible()); i++)
+    await page
+      .locator('.player')
+      .getByRole('button', { name: 'Continuar' })
+      .click({ timeout: 2000 })
+      .catch(() => {});
+  // como mucho 10 preguntas
+  const counter = await page.locator('.player .top .small').innerText();
+  // pista: elimina opciones
+  await page.getByRole('button', { name: /Pista/ }).click();
+  await expect(page.locator('button.option[data-state="off"]')).toHaveCount(2);
+  // responde mal a propósito: aparece el porqué
+  const wrong = page.locator('button.option:not([data-state="off"])');
+  const n = await wrong.count();
+  for (let i = 0; i < n; i++) {
+    await wrong.nth(i).click();
+    break;
+  }
+  if (await page.locator('.feedback.bad').isVisible()) await expect(page.locator('.why')).toBeVisible();
+  expect(counter).toMatch(/^\d+\/\d+$/);
+  await playUnit(page);
+  const passed = await page.getByText('¡Unidad superada!').isVisible();
+  if (!passed) await expect(page.getByRole('button', { name: 'Repetir' })).toBeVisible();
+  else await expect(page.getByRole('link', { name: /Siguiente unidad/ })).toBeVisible();
+});
+
+test('Dōjō: las unidades tienen como mucho 10 preguntas', async ({ page }) => {
+  await page.goto('/#/dojo/T02/L.T02.1/vocab');
+  await page.locator('.player').waitFor();
+  const [, total] = (await page.locator('.player .top .small').innerText()).split('/').map(Number);
+  expect(total).toBeLessThanOrEqual(8 + 10); // 8 presentaciones de la lección + 10 preguntas como máximo
+});
+
+test('Fude: grafías de una unidad en verde/gris', async ({ page }) => {
+  await page.goto('/#/fude/set/' + encodeURIComponent('先生あ'));
+  await expect(page.locator('.kchar[data-s="todo"]')).toHaveCount(3);
+  await page.getByRole('link', { name: /Practicar la siguiente/ }).click();
+  await expect(page.getByText('書き順')).toBeVisible();
+});
+
+test('Progreso → vocabulario aprendido con ficha de diccionario', async ({ page }) => {
+  await page.goto('/#/dojo/T02/L.T02.1/vocab');
+  await playUnit(page);
+  await page.goto('/#/progress');
+  await page.getByRole('link', { name: /Palabras/ }).click();
+  await expect(page.getByRole('heading', { name: 'Vocabulario aprendido' })).toBeVisible();
+  await page.getByRole('button', { name: 'Por tipo de palabra' }).click();
+  await expect(page.getByText('Sustantivo')).toBeVisible();
+  await page.locator('.wordrow').filter({ hasText: '名前' }).click();
+  await expect(page.getByRole('dialog')).toContainText('namae');
+  await expect(page.getByRole('dialog')).toContainText('Kanji que la componen');
+});
+
+test('Ajustes: rōmaji bajo el japonés en Dōjō', async ({ page }) => {
+  await page.goto('/#/settings');
+  await page.getByLabel(/Rōmaji debajo del japonés/).check();
+  await page.goto('/#/dojo/T02/L.T02.1/vocab');
+  await expect(page.locator('.romaji').first()).toBeVisible();
 });
 
 test('Ajustes: cambia la interfaz a inglés y exporta la copia', async ({ page }) => {

@@ -63,21 +63,24 @@ export function Progress() {
   const max = Math.max(1, ...fc);
   const leeches = rows.filter((c) => c.leech);
   const k = [
-    [t('progress.kana'), `${learnedKana(rows)} / 92`, learnedKana(rows) / 92],
+    [t('progress.kana'), `${learnedKana(rows)} / 92`, learnedKana(rows) / 92, '#/fude'],
     [
       t('progress.kanjiRead'),
       `${learnedKanji(rows, 'meaning')} / ${p?.targets.kanjiRead ?? 440}`,
       learnedKanji(rows, 'meaning') / (p?.targets.kanjiRead ?? 440),
+      '#/fude',
     ],
     [
       t('progress.kanjiWrite'),
       `${learnedKanji(rows, 'write')} / ${p?.targets.kanjiWrite ?? 240}`,
       learnedKanji(rows, 'write') / (p?.targets.kanjiWrite ?? 240),
+      '#/fude',
     ],
     [
       t('progress.words'),
       `${learnedWords(rows)} / ${p?.targets.words ?? 1300}`,
       learnedWords(rows) / (p?.targets.words ?? 1300),
+      '#/words',
     ],
   ] as const;
 
@@ -85,14 +88,14 @@ export function Progress() {
     <div class="stack">
       <h1>{t('progress.title')}</h1>
       <div class="kpis">
-        {k.map(([label, v, f]) => (
-          <div class="kpi row" key={label}>
+        {k.map(([label, v, f, href]) => (
+          <a class="kpi row" key={label} href={href}>
             <Yolk value={f} size={40} />
             <div>
               <b>{v}</b>
-              <span>{label}</span>
+              <span>{label} →</span>
             </div>
-          </div>
+          </a>
         ))}
         <div class="kpi">
           <b>{ret === undefined ? '—' : `${Math.round(ret * 100)} %`}</b>

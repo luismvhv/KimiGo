@@ -71,6 +71,17 @@ export function Settings() {
         <label class="row field">
           <input
             type="checkbox"
+            checked={!!p.romajiInDojo}
+            onChange={(e) => saveProfile({ romajiInDojo: (e.target as HTMLInputElement).checked })}
+          />
+          <span>
+            {t('settings.romajiDojo')}
+            <div class="small muted">{t('settings.romajiDojoNote')}</div>
+          </span>
+        </label>
+        <label class="row field">
+          <input
+            type="checkbox"
             checked={p.romajiTrainingWheels}
             onChange={(e) => saveProfile({ romajiTrainingWheels: (e.target as HTMLInputElement).checked })}
           />

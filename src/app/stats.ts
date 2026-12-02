@@ -30,8 +30,9 @@ export function forecast(cards: CardRow[], days = 7, now = new Date()): number[]
 
 export const learnedKanji = (cards: CardRow[], facet: 'meaning' | 'write') =>
   cards.filter((c) => c.itemId.startsWith('kanji.') && c.facet === facet && c.fsrs.state === State.Review).length;
+/** Palabras ya practicadas (con al menos un repaso calificado), como en la pantalla de vocabulario. */
 export const learnedWords = (cards: CardRow[]) =>
-  new Set(cards.filter((c) => c.itemId.startsWith('w.') && c.fsrs.state === State.Review).map((c) => c.itemId)).size;
+  new Set(cards.filter((c) => c.itemId.startsWith('w.') && c.fsrs.reps > 0).map((c) => c.itemId)).size;
 export const learnedKana = (cards: CardRow[]) =>
   cards.filter((c) => c.itemId.startsWith('kana.') && c.facet === 'read' && c.fsrs.state !== State.New).length;
 

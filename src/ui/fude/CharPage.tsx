@@ -14,6 +14,7 @@ import { Speaker } from '../shared/Speaker.tsx';
 import { go } from '../shared/router.ts';
 import { toast } from '../shared/Toast.tsx';
 import { HIRAGANA, KATAKANA } from '../../core/kana/table.ts';
+import { practiceSet } from './FudeSet.tsx';
 
 type Item = { kind: 'kana'; k: KanaItem } | { kind: 'kanji'; k: KanjiItem };
 
@@ -82,6 +83,8 @@ export function CharPage({ char, air = false }: { char: string; air?: boolean })
   };
 
   const nextChar = (): string | undefined => {
+    const set = practiceSet.value;
+    if (set.includes(k.char)) return set.find((c) => c !== k.char && writing.value.get(c)?.stage !== 'done');
     if (item.kind === 'kana') {
       const order = [...HIRAGANA, ...KATAKANA].sort((a, b) => a.group - b.group);
       const i = order.findIndex((x) => x.char === k.char);
@@ -124,7 +127,14 @@ export function CharPage({ char, air = false }: { char: string; air?: boolean })
   return (
     <div class="stack">
       <div class="row">
-        <button class="btn ghost small" onClick={() => go('/fude')}>
+        <button
+          class="btn ghost small"
+          onClick={() =>
+            practiceSet.value.includes(k.char)
+              ? go(`/fude/set/${encodeURIComponent(practiceSet.value.join(''))}`)
+              : go('/fude')
+          }
+        >
           ← {t('nav.fude')}
         </button>
         <span class="spacer" />
