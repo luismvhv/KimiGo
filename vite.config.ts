@@ -40,13 +40,16 @@ export default defineConfig({
           // y el motor japonés se cachean al primer uso
           'data/*.json',
           'data/themes/*.json',
+          // los kanji por curso van al precache (con su versión): antes se cacheaban «para siempre»
+          // al primer uso y el móvil seguía con datos viejos tras actualizar la app
+          'data/kanji/*.json',
         ],
         globIgnores: ['vendor/**'],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         runtimeCaching: [
           {
             urlPattern: ({ url }) =>
-              url.pathname.includes('/vendor/kantoro-engine/') || url.pathname.includes('/data/kanji/'),
+              url.pathname.includes('/vendor/kantoro-engine/'),
             handler: 'CacheFirst',
             options: { cacheName: 'kimigo-heavy', expiration: { maxEntries: 60 } },
           },

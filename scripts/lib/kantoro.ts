@@ -64,6 +64,20 @@ export async function loadEngine(): Promise<Engine | undefined> {
 const kataToHira = (s: string) => s.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
 
 /**
+ * Lectura del analizador ≈ lo escrito, aceptando las lecturas de partícula que él detecta
+ * (は→わ, へ→え, を→お): こんにちは se lee こんにちわ → «konnichiwa» (KG-02).
+ */
+export function sameReading(analyzer: string, written: string): boolean {
+  const a = kataToHira(analyzer);
+  const w = kataToHira(written);
+  if (a.length !== w.length) return false;
+  return [...a].every(
+    (c, i) =>
+      c === w[i] || (w[i] === 'は' && c === 'わ') || (w[i] === 'へ' && c === 'え') || (w[i] === 'を' && c === 'お'),
+  );
+}
+
+/**
  * Rōmaji de una frase con marcas {base|lectura}: la segmentación y las partículas vienen del analizador,
  * pero la lectura de cada palabra sale de las marcas (así 日本 → nihon, no nippon).
  */
@@ -102,7 +116,7 @@ export async function phraseRomaji(eng: Engine, ja: string): Promise<string> {
       const isParticle =
         pendingWords.length === 1 && pendingWords[0]!.toks.length === 1 && pendingWords[0]!.toks[0]!.pos === '助詞';
       out.push(
-        isParticle || kataToHira(k) === kataToHira(pending)
+        isParticle || sameReading(k, pending)
           ? pendingWords.map((x) => x.r).join('')
           : eng.kanaToRomaji(kataToHira(pending)),
       );
