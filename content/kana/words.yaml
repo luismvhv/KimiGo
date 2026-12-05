@@ -28,11 +28,11 @@ words:
   - { w: かく, es: escribir, en: to write }
   - { w: こい, es: carpa, en: carp }
   # ── さ行 ──
-  - { w: さけ, es: sake; salmón, en: sake; salmon }
+  - { w: さけ, es: "sake (alcohol de arroz); salmón", en: "sake (rice wine); salmon" }
   - { w: あさ, es: mañana (temprano), en: morning }
   - { w: しお, es: sal, en: salt }
   - { w: いし, es: piedra, en: stone }
-  - { w: すし, es: sushi, en: sushi }
+  - { w: すし, es: "sushi (arroz con vinagre y pescado)", en: "sushi (vinegared rice with fish)" }
   - { w: いす, es: silla, en: chair }
   - { w: せき, es: asiento, en: seat }
   - { w: あせ, es: sudor, en: sweat }
@@ -132,7 +132,7 @@ words:
   - { w: ぐあい, es: estado (de salud), en: condition }
   - { w: げんき, es: con energía, en: well; healthy }
   - { w: ひげ, es: barba, en: beard }
-  - { w: ごはん, es: arroz; comida, en: rice; meal }
+  - { w: ごはん, es: "arroz cocido; comida", en: "cooked rice; meal" }
   - { w: たまご, es: huevo, en: egg }
   # ── ざ行 ──
   - { w: ひざ, es: rodilla, en: knee }
@@ -158,7 +158,7 @@ words:
   - { w: どこ, es: dónde, en: where }
   # ── ば行 ──
   - { w: かばん, es: bolso, en: bag }
-  - { w: そば, es: fideos soba; al lado, en: soba noodles; beside }
+  - { w: そば, es: "soba (fideos de trigo sarraceno); al lado", en: "soba (buckwheat noodles); beside" }
   - { w: くび, es: cuello, en: neck }
   - { w: えび, es: gamba, en: shrimp }
   - { w: ぶた, es: cerdo, en: pig }
@@ -168,18 +168,18 @@ words:
   - { w: ぼうし, es: sombrero, en: hat }
   - { w: ぼく, es: yo (chico), en: I (boy) }
   # ── ぱ行 ──
-  - { w: さんぱい, es: visita al templo, en: temple visit }
+  - { w: さんぱい, es: "visita a un templo o santuario", en: "visit to a temple or shrine" }
   - { w: しんぱい, es: preocupación, en: worry }
   - { w: えんぴつ, es: lápiz, en: pencil }
   - { w: ぴかぴか, es: reluciente, en: sparkling }
   - { w: きっぷ, es: billete, en: ticket }
-  - { w: てんぷら, es: tempura, en: tempura }
+  - { w: てんぷら, es: "tempura (rebozado ligero japonés)", en: "tempura (light Japanese batter-fry)" }
   - { w: ぺこぺこ, es: muerto de hambre, en: starving }
   - { w: いっぺん, es: una vez, en: once }
   - { w: さんぽ, es: paseo, en: walk }
   - { w: たんぽぽ, es: diente de león, en: dandelion }
   # ── 小さい字 (拗音・促音) ──
-  - { w: おちゃ, es: té, en: tea }
+  - { w: おちゃ, es: "té (verde japonés)", en: "tea (Japanese green tea)" }
   - { w: でんしゃ, es: tren, en: train }
   - { w: しゅくだい, es: deberes, en: homework }
   - { w: きゅう, es: nueve, en: nine }

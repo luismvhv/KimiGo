@@ -6,7 +6,7 @@ review: pending
 words:
   - { id: w.hai, surface: はい, kana: はい, gloss: { es: sí, en: "yes" }, pos: interj, emoji: "🙆" }
   - { id: w.iie, surface: いいえ, kana: いいえ, gloss: { es: "no", en: "no" }, pos: interj, emoji: "🙅" }
-  - { id: w.sensei, surface: 先生, kana: せんせい, gloss: { es: profesor/a, en: teacher }, pos: noun, emoji: "🧑‍🏫" }
+  - { id: w.sensei, surface: 先生, kana: せんせい, gloss: { es: "profesor/a (también médico o maestro)", en: "teacher (also doctor or master)" }, pos: noun, emoji: "🧑‍🏫" }
   - { id: w.san, surface: さん, kana: さん, gloss: { es: "Sr./Sra. (tras el nombre)", en: "Mr./Ms. (after a name)" }, pos: suffix, emoji: "👤" }
 phrases:
   - id: p.t01.ohayou

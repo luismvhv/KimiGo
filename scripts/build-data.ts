@@ -120,6 +120,28 @@ function buildKana() {
       }),
     );
   }
+  // origen detallado de cada kana (documento «Origen de hiragana y katakana»)
+  const orig = YAML.parse(fs.readFileSync(path.join(CONTENT, 'kana/origin.yaml'), 'utf8')) as {
+    hira: Record<string, Record<string, unknown>>;
+    kata: Record<string, Record<string, unknown>>;
+  };
+  const hiraBySound = new Map(HIRAGANA.map((h, i) => [KATAKANA[i]!.char, h]));
+  for (const it of items) {
+    if (it.kind !== 'basic') continue;
+    const o = (it.script === 'hira' ? orig.hira : orig.kata)[it.char];
+    if (!o) throw new Error(`origin.yaml: falta ${it.char}`);
+    if (o.kanji !== it.originKanji)
+      throw new Error(`origin.yaml: ${it.char} viene de ${String(o.kanji)}, la tabla dice ${it.originKanji}`);
+    const rest = { ...o };
+    delete rest.kanji;
+    const h = it.script === 'kata' ? hiraBySound.get(it.char) : undefined;
+    it.origin = KanaItem.shape.origin.parse({
+      ...rest,
+      reading: String(rest.reading),
+      sound: String(rest.sound ?? ''),
+      ...(h ? { hiraChar: h.char, hiraKanji: h.origin } : {}),
+    });
+  }
   write('kana.json', items);
   return items;
 }
@@ -178,6 +200,10 @@ function buildKanji(themes: Theme[]) {
   write('survival.json', survival);
   const survChars = new Set(survival.flatMap((w) => [...w.surface].filter(isHan)));
   const etym = YAML.parse(fs.readFileSync(path.join(CONTENT, 'kanji/etymology.yaml'), 'utf8')) as Record<string, Gloss>;
+  const overrides = YAML.parse(fs.readFileSync(path.join(CONTENT, 'kanji/overrides.yaml'), 'utf8')) as Record<
+    string,
+    { keyword?: Gloss; culture?: Gloss }
+  >;
 
   // palabras de los temas por kanji (para ejemplos y orden)
   const themeWords = themes.flatMap((t) => t.stars.flatMap((s) => s.words));
@@ -235,7 +261,7 @@ function buildKanji(themes: Theme[]) {
       grade,
       order: 0,
       strokeCount: kv.strokes.length,
-      keyword: { es: e.es[0] ?? e.en[0] ?? c, en: e.en[0] ?? c },
+      keyword: overrides[c]?.keyword ?? { es: e.es[0] ?? e.en[0] ?? c, en: e.en[0] ?? c },
       meanings: { es: e.es.slice(0, 5), en: e.en.slice(0, 5) },
       type,
       components: [...new Set(comps)].map((ch) => ({
@@ -248,6 +274,7 @@ function buildKanji(themes: Theme[]) {
       kun: e.kun,
       words,
       ...(etym[c] ? { etymology: etym[c] } : {}),
+      ...(overrides[c]?.culture ? { culture: overrides[c].culture } : {}),
       ...(findRadical(kv) ? { radical: findRadical(kv) } : {}),
       ...(survChars.has(c) ? { survival: true } : {}),
       strokes: kv.strokes.map((d) => ({ d, pts: samplePath(d) })),

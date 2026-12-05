@@ -159,12 +159,46 @@ export function explainGraph(g: Graph): Line[] {
   if (g.kind === 'kana') {
     const k = g.item;
     const lines: Line[] = [];
-    if (k.kind === 'basic')
+    const o = k.origin;
+    if (k.kind !== 'basic') {
+      lines.push({ key: `graph.${k.kind}`, vars: { char: k.char, base: k.base ?? '' } });
+      lines.push({ key: 'graph.sound', vars: { char: k.char, romaji: k.romaji } });
+      return lines;
+    }
+    if (!o) {
       lines.push({
         key: k.script === 'hira' ? 'graph.originHira' : 'graph.originKata',
         vars: { char: k.char, origin: k.originKanji },
       });
-    else lines.push({ key: `graph.${k.kind}`, vars: { char: k.char, base: k.base ?? '' } });
+      lines.push({ key: 'graph.sound', vars: { char: k.char, romaji: k.romaji } });
+      return lines;
+    }
+    const base = {
+      char: k.char,
+      kanji: k.originKanji,
+      reading: o.reading,
+      sound: o.sound || k.romaji,
+      meaning: o.meaning,
+    };
+    // 1) qué kanji fue y qué significa
+    if (k.script === 'hira')
+      lines.push({ key: o.parts ? 'graph.k.fromParts' : 'graph.k.from', vars: { ...base, parts: o.parts ?? '' } });
+    else lines.push({ key: 'graph.k.kataFrom', vars: { ...base, kept: o.kept ?? '' } });
+    // 2) por qué ese kanji: su sonido
+    if (!o.certain) lines.push({ key: 'graph.k.uncertain', vars: base });
+    else lines.push({ key: o.reading === o.sound ? 'graph.k.whySame' : 'graph.k.whyClose', vars: base });
+    // 3) qué quedó de sus trazos
+    if (k.script === 'hira' && o.strokes) lines.push({ key: 'graph.k.strokes', vars: { text: o.strokes } });
+    if (k.script === 'kata') {
+      lines.push({ key: 'graph.k.kataHow' });
+      if (o.hiraChar)
+        lines.push(
+          o.same
+            ? { key: 'graph.k.sameKanji', vars: { hira: o.hiraChar, kanji: k.originKanji } }
+            : { key: 'graph.k.otherKanji', vars: { hira: o.hiraChar, hkanji: o.hiraKanji ?? '' } },
+        );
+      if (o.note) lines.push({ key: 'graph.etymology', vars: { text: o.note } });
+    }
     lines.push({ key: 'graph.sound', vars: { char: k.char, romaji: k.romaji } });
     return lines;
   }
@@ -181,7 +215,7 @@ export function explainGraph(g: Graph): Line[] {
       });
     else if (k.components.length >= 2)
       lines.push({
-        key: 'graph.compound',
+        key: 'graph.compoundParts',
         vars: {
           parts: k.components.map((c) => `${c.char}`).join(' + '),
           names: {
@@ -190,7 +224,8 @@ export function explainGraph(g: Graph): Line[] {
           },
         },
       });
-    else lines.push({ key: 'graph.pictograph' });
+    else lines.push({ key: 'graph.basicForm' });
   }
+  if (k.culture) lines.push({ key: 'graph.culture', vars: { text: k.culture } });
   return lines;
 }

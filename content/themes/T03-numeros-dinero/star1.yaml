@@ -15,7 +15,7 @@ words:
   - { id: w.juu, surface: 十, kana: じゅう, gloss: { es: diez, en: ten }, pos: num, emoji: "🔟" }
   - { id: w.hyaku, surface: 百, kana: ひゃく, gloss: { es: cien, en: hundred }, pos: num, emoji: "💯" }
   - { id: w.sen, surface: 千, kana: せん, gloss: { es: mil, en: thousand }, pos: num, emoji: "🔢" }
-  - { id: w.en, surface: 円, kana: えん, gloss: { es: yen, en: yen }, pos: noun, emoji: "💴" }
+  - { id: w.en, surface: 円, kana: えん, gloss: { es: "yen (moneda de Japón)", en: "yen (Japan's currency)" }, pos: noun, emoji: "💴" }
   - { id: w.hitotsu, surface: 一つ, kana: ひとつ, gloss: { es: uno (objeto), en: one (thing) }, pos: num, emoji: "🍙" }
   - { id: w.futatsu, surface: 二つ, kana: ふたつ, gloss: { es: dos (objetos), en: two (things) }, pos: num, emoji: "🍙🍙" }
   - { id: w.mittsu, surface: 三つ, kana: みっつ, gloss: { es: tres (objetos), en: three (things) }, pos: num, emoji: "🍡" }

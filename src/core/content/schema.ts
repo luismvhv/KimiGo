@@ -44,6 +44,24 @@ export const KanaItem = z.object({
   /** básico (清音), con dakuten/handakuten o pequeño; `base` es el kana del que deriva */
   kind: z.enum(['basic', 'dakuten', 'handakuten', 'small']).default('basic'),
   base: z.string().optional(),
+  /** origen detallado (content/kana/origin.yaml) */
+  origin: z
+    .object({
+      reading: z.string(),
+      readingNote: z.string().optional(),
+      sound: z.string(),
+      meaning: Gloss,
+      parts: Gloss.optional(),
+      strokes: Gloss.optional(),
+      kept: Gloss.optional(),
+      same: z.boolean().optional(),
+      note: Gloss.optional(),
+      certain: z.boolean().default(true),
+      /** katakana: el kanji de su hiragana (para «¿mismo kanji?») */
+      hiraChar: z.string().optional(),
+      hiraKanji: z.string().optional(),
+    })
+    .optional(),
   mnemonic: Gloss,
   strokes: z.array(Stroke).min(1),
 });
@@ -73,6 +91,8 @@ export const KanjiItem = z.object({
   mnemonic: Gloss.optional(),
   /** origen: qué dibujaba y cómo se relaciona con el significado (redactado) */
   etymology: Gloss.optional(),
+  /** nota cultural para conceptos japoneses sin traducción directa (yen, sake…) */
+  culture: Gloss.optional(),
   /** radical (KanjiVG) para agrupar */
   radical: z.string().optional(),
   survival: z.boolean().optional(),

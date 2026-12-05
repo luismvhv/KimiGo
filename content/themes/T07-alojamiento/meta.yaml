@@ -6,4 +6,4 @@ station: { ja: 箱根, name: { es: Hakone, en: Hakone } }
 canDo:
   - { es: "Hacer el check-in", en: "Check in" }
   - { es: "Resolver problemas en la habitación", en: "Solve room problems" }
-  - { es: "Usar el onsen", en: "Use the onsen" }
+  - { es: "Usar el onsen (baños termales)", en: "Use the onsen (hot springs)" }

@@ -74,8 +74,21 @@ describe('grupos de Fude', () => {
     });
 
   it('explicación: origen del kana, dakuten, etimología o componentes del kanji', () => {
-    expect(explainGraph(graphOf('あ'))[0]).toEqual({ key: 'graph.originHira', vars: { char: 'あ', origin: '安' } });
-    expect(explainGraph(graphOf('ア'))[0]!.key).toBe('graph.originKata');
+    const keys = (c: string) => explainGraph(graphOf(c)).map((l) => l.key);
+    // あ: kanji + significado + desglose · por qué (an ≈ a) · qué quedó de los trazos
+    expect(keys('あ')).toEqual(['graph.k.fromParts', 'graph.k.whyClose', 'graph.k.strokes', 'graph.sound']);
+    expect(explainGraph(graphOf('あ'))[0]!.vars).toMatchObject({ kanji: '安', reading: 'an' });
+    expect(keys('か')[1]).toBe('graph.k.whySame'); // 加 = ka
+    expect(keys('つ')[1]).toBe('graph.k.uncertain'); // origen discutido
+    expect(keys('ア')).toEqual([
+      'graph.k.kataFrom',
+      'graph.k.whySame',
+      'graph.k.kataHow',
+      'graph.k.otherKanji',
+      'graph.sound',
+    ]);
+    expect(keys('ウ')).toContain('graph.k.sameKanji');
+    expect(keys('ニ')).toContain('graph.etymology'); // に viene de 仁, que contiene 二
     expect(explainGraph(graphOf('が'))[0]).toEqual({ key: 'graph.dakuten', vars: { char: 'が', base: 'か' } });
     expect(explainGraph(graphOf('山')).map((l) => l.key)).toEqual(['graph.meaning', 'graph.etymology']);
     expect(explainGraph(graphOf('晴'))[1]!.key).toBe('graph.phonosemantic');

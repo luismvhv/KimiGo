@@ -4,6 +4,6 @@ ja: 買い物
 emoji: "🏪"
 station: { ja: 金沢, name: { es: Kanazawa, en: Kanazawa } }
 canDo:
-  - { es: "Pagar en el konbini", en: "Pay at the konbini" }
+  - { es: "Pagar en el konbini (tienda 24 h)", en: "Pay at the konbini (24-h store)" }
   - { es: "Pedir tax-free", en: "Ask for tax-free" }
   - { es: "Probarse ropa", en: "Try on clothes" }

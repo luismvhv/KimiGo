@@ -1,0 +1,120 @@
+# Correcciones manuales sobre KANJIDIC2 (que da a veces una primera acepción rara o poco útil).
+# keyword: palabra clave que se muestra · culture: nota cultural para conceptos japoneses sin traducción directa
+# review: pending
+# ── 1º ──
+日: { keyword: { es: "sol, día", en: "sun, day" } }
+月: { keyword: { es: "luna, mes", en: "moon, month" } }
+金: { keyword: { es: "oro, metal, dinero", en: "gold, metal, money" } }
+円:
+  keyword: { es: "yen; redondo", en: "yen; round" }
+  culture: { es: "El yen (円, en) es la moneda de Japón. Precios como 千円 (sen-en, mil yenes) se leen con este kanji.", en: "The yen (円, en) is Japan's currency. Prices like 千円 (sen-en, a thousand yen) are read with this kanji." }
+力: { keyword: { es: "fuerza", en: "strength" } }
+子: { keyword: { es: "niño, hijo", en: "child" } }
+小: { keyword: { es: "pequeño", en: "small" } }
+女: { keyword: { es: "mujer", en: "woman" } }
+川: { keyword: { es: "río", en: "river" } }
+文: { keyword: { es: "escritura, frase", en: "writing, sentence" } }
+空: { keyword: { es: "cielo; vacío", en: "sky; empty" } }
+土: { keyword: { es: "tierra", en: "earth, soil" } }
+車: { keyword: { es: "coche, vehículo", en: "car, vehicle" } }
+中: { keyword: { es: "dentro, centro", en: "inside, middle" } }
+見: { keyword: { es: "ver", en: "to see" } }
+男: { keyword: { es: "hombre", en: "man" } }
+村: { keyword: { es: "aldea, pueblo", en: "village" } }
+町: { keyword: { es: "ciudad, barrio", en: "town" } }
+校: { keyword: { es: "escuela", en: "school" } }
+天: { keyword: { es: "cielo", en: "sky, heaven" } }
+学: { keyword: { es: "aprender", en: "to learn" } }
+立: { keyword: { es: "ponerse de pie", en: "to stand" } }
+本: { keyword: { es: "libro; origen", en: "book; origin" } }
+生: { keyword: { es: "vida, nacer", en: "life, to be born" } }
+先: { keyword: { es: "antes, delante", en: "ahead, previous" } }
+気: { keyword: { es: "ánimo, aire", en: "spirit, air" } }
+足: { keyword: { es: "pie, pierna", en: "foot, leg" } }
+休: { keyword: { es: "descansar", en: "to rest" } }
+下: { keyword: { es: "abajo", en: "below" } }
+入: { keyword: { es: "entrar", en: "to enter" } }
+# ── 2º ──
+会: { keyword: { es: "reunirse", en: "to meet" } }
+合: { keyword: { es: "encajar, juntar", en: "to fit, to join" } }
+回: { keyword: { es: "girar; vez", en: "to turn; times" } }
+通: { keyword: { es: "pasar por", en: "to pass through" } }
+言: { keyword: { es: "decir", en: "to say" } }
+当: { keyword: { es: "acertar", en: "to hit, to be right" } }
+教: { keyword: { es: "enseñar", en: "to teach" } }
+書: { keyword: { es: "escribir", en: "to write" } }
+原: { keyword: { es: "llanura; origen", en: "field; origin" } }
+画: { keyword: { es: "dibujo, imagen", en: "picture" } }
+台: { keyword: { es: "plataforma, soporte", en: "stand, platform" } }
+楽: { keyword: { es: "divertido; música", en: "fun; music" } }
+細: { keyword: { es: "fino, estrecho", en: "thin, narrow" } }
+太: { keyword: { es: "grueso", en: "thick" } }
+里: { keyword: { es: "aldea; ri (antigua medida)", en: "village; ri (old unit)" } }
+昼: { keyword: { es: "mediodía", en: "noon" } }
+茶:
+  keyword: { es: "té", en: "tea" }
+  culture: { es: "お茶 (ocha) es el té verde japonés, la bebida de cada día; 茶道 (sadō) es la ceremonia del té.", en: "お茶 (ocha) is Japanese green tea, the everyday drink; 茶道 (sadō) is the tea ceremony." }
+寺:
+  keyword: { es: "templo budista", en: "Buddhist temple" }
+  culture: { es: "Un 寺 (tera, -ji) es un templo budista, como 金閣寺 (Kinkaku-ji). No confundir con el santuario sintoísta, 神社 (jinja).", en: "A 寺 (tera, -ji) is a Buddhist temple, like 金閣寺 (Kinkaku-ji). Not to be confused with a Shinto shrine, 神社 (jinja)." }
+毛: { keyword: { es: "pelo", en: "hair, fur" } }
+矢: { keyword: { es: "flecha", en: "arrow" } }
+話: { keyword: { es: "hablar; historia", en: "to talk; story" } }
+記: { keyword: { es: "anotar", en: "to write down" } }
+交: { keyword: { es: "cruzarse, mezclar", en: "to cross, to mix" } }
+計: { keyword: { es: "medir, calcular", en: "to measure" } }
+聞: { keyword: { es: "oír, preguntar", en: "to hear, to ask" } }
+答: { keyword: { es: "respuesta", en: "answer" } }
+歩: { keyword: { es: "andar", en: "to walk" } }
+鳴: { keyword: { es: "cantar (animales), sonar", en: "to chirp, to ring" } }
+語: { keyword: { es: "idioma, palabra", en: "language, word" } }
+光: { keyword: { es: "luz", en: "light" } }
+社:
+  keyword: { es: "empresa; santuario", en: "company; shrine" }
+  culture: { es: "社 aparece en 会社 (kaisha, empresa) y en 神社 (jinja, santuario sintoísta, con su puerta torii).", en: "社 appears in 会社 (kaisha, company) and 神社 (jinja, a Shinto shrine with its torii gate)." }
+# ── 3º ──
+発: { keyword: { es: "salir, emitir", en: "to depart, to emit" } }
+相: { keyword: { es: "mutuo", en: "mutual" } }
+持: { keyword: { es: "tener, sostener", en: "to hold" } }
+受: { keyword: { es: "recibir", en: "to receive" } }
+安: { keyword: { es: "tranquilo; barato", en: "peaceful; cheap" } }
+院: { keyword: { es: "institución", en: "institution" } }
+界: { keyword: { es: "mundo, límite", en: "world, boundary" } }
+運: { keyword: { es: "llevar; suerte", en: "to carry; luck" } }
+宮:
+  keyword: { es: "santuario; palacio", en: "shrine; palace" }
+  culture: { es: "宮 (miya, -gū) designa santuarios sintoístas importantes, como 伊勢神宮 (Ise-jingū), y también palacios imperiales.", en: "宮 (miya, -gū) names major Shinto shrines, like 伊勢神宮 (Ise-jingū), and also imperial palaces." }
+負: { keyword: { es: "perder", en: "to lose" } }
+命: { keyword: { es: "vida; orden", en: "life; order" } }
+申: { keyword: { es: "decir (cortés)", en: "to say (humble)" } }
+根: { keyword: { es: "raíz", en: "root" } }
+等: { keyword: { es: "igual; etcétera", en: "equal; etc." } }
+曲: { keyword: { es: "canción; curvar", en: "song; to bend" } }
+君: { keyword: { es: "tú (familiar)", en: "you (familiar)" } }
+章: { keyword: { es: "capítulo", en: "chapter" } }
+酒:
+  keyword: { es: "sake, alcohol", en: "sake, alcohol" }
+  culture: { es: "お酒 (osake) es el alcohol en general; el «sake» japonés de arroz es 日本酒 (nihonshu).", en: "お酒 (osake) means alcohol in general; Japanese rice «sake» is 日本酒 (nihonshu)." }
+陽: { keyword: { es: "sol", en: "sun" } }
+皮: { keyword: { es: "piel", en: "skin" } }
+童: { keyword: { es: "niño", en: "child" } }
+丁: { keyword: { es: "bloque (de calle)", en: "city block" } }
+漢:
+  keyword: { es: "China (los Han)", en: "China (the Han)" }
+  culture: { es: "漢字 (kanji) significa «caracteres de los Han», la dinastía china de la que llegó la escritura.", en: "漢字 (kanji) means «characters of the Han», the Chinese dynasty the script came from." }
+様: { keyword: { es: "manera; Sr./Sra. (muy cortés)", en: "manner; Mr./Ms. (very polite)" } }
+着: { keyword: { es: "llegar; vestir", en: "to arrive; to wear" } }
+短: { keyword: { es: "corto", en: "short" } }
+暑: { keyword: { es: "caluroso", en: "hot (weather)" } }
+氷: { keyword: { es: "hielo", en: "ice" } }
+号: { keyword: { es: "número; señal", en: "number; signal" } }
+屋: { keyword: { es: "tejado; tienda", en: "roof; shop" } }
+仕: { keyword: { es: "servir, trabajar", en: "to serve" } }
+主: { keyword: { es: "principal; dueño", en: "main; owner" } }
+題: { keyword: { es: "tema, título", en: "topic, title" } }
+平: { keyword: { es: "plano; paz", en: "flat; peace" } }
+委: { keyword: { es: "encargar", en: "to entrust" } }
+指: { keyword: { es: "dedo; señalar", en: "finger; to point" } }
+第: { keyword: { es: "ordinal (n.º)", en: "ordinal (No.)" } }
+向: { keyword: { es: "hacia; mirar a", en: "towards; to face" } }
+面: { keyword: { es: "cara, superficie", en: "face, surface" } }
