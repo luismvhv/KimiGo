@@ -1,7 +1,7 @@
 {
   "name": "kimigo",
   "private": true,
-  "version": "0.4.2",
+  "version": "0.5.0",
   "type": "module",
   "description": "KimiGo 君語 — tu propia academia de japonés",
   "scripts": {

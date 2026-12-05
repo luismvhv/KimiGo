@@ -241,7 +241,7 @@ export function GroupPage({ id }: { id: string }) {
 
       {cur.kind === 'explain' && (
         <>
-          <GraphExplain graph={data.graphs.get(cur.char)!} words={data.words.get(cur.char) ?? []} />
+          <GraphExplain key={cur.char} graph={data.graphs.get(cur.char)!} words={data.words.get(cur.char) ?? []} />
           <button class="btn yolk block" onClick={() => goStep(step + 1)}>
             {t('group.next.trace')} →
           </button>

@@ -2,6 +2,7 @@
 import { Fragment } from 'preact';
 import type { DictCard } from '../../core/content/schema.ts';
 import { t } from '../../i18n/index.ts';
+import { KunLabel, OnLabel } from './InfoTerm.tsx';
 import { speak } from '../../engines/tts/index.ts';
 
 export function DictSheet({ card, gloss, onClose }: { card: DictCard; gloss?: string; onClose: () => void }) {
@@ -93,7 +94,7 @@ export function DictSheet({ card, gloss, onClose }: { card: DictCard; gloss?: st
                   </div>
                   {k.on && k.on.length > 0 && (
                     <div>
-                      <span class="lbl">{t('dict.on')}:</span>{' '}
+                      <OnLabel />{' '}
                       {k.on.map((x, i) => (
                         <span key={i}>
                           {i > 0 && ' · '}
@@ -104,7 +105,7 @@ export function DictSheet({ card, gloss, onClose }: { card: DictCard; gloss?: st
                   )}
                   {k.kun && k.kun.length > 0 && (
                     <div>
-                      <span class="lbl">{t('dict.kun')}:</span>{' '}
+                      <KunLabel />{' '}
                       {k.kun.map((x, i) => (
                         <span key={i}>
                           {i > 0 && ' · '}

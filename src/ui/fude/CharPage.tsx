@@ -16,6 +16,7 @@ import { toast } from '../shared/Toast.tsx';
 import { HIRAGANA, KATAKANA } from '../../core/kana/table.ts';
 import { practiceSet } from './FudeSet.tsx';
 import { DrawCheck } from './DrawCheck.tsx';
+import { KunLabel, OnLabel } from '../shared/InfoTerm.tsx';
 
 type Item = { kind: 'kana'; k: KanaItem } | { kind: 'kanji'; k: KanjiItem };
 
@@ -162,8 +163,8 @@ export function CharPage({ char, air = false }: { char: string; air?: boolean })
                   <span class="muted">{t('fude.origin')}: </span>
                   <span class="brush" style={{ fontSize: '1.4rem' }}>
                     {kn.originKanji}
-                  </span>{' '}
-                  → {kn.char}
+                  </span>
+                  {kn.origin && <span class="muted"> ({kn.origin.reading})</span>} → {kn.char}
                 </div>
               </>
             )}
@@ -189,6 +190,7 @@ export function CharPage({ char, air = false }: { char: string; air?: boolean })
                     {c.char}
                   </b>{' '}
                   {g(c.name)} {c.role === 'phonetic' && '· 音'}
+                  {c.char === kj.radical && <small> · {t('group.radical')}</small>}
                 </span>
               ))}
             </div>
@@ -227,7 +229,16 @@ export function CharPage({ char, air = false }: { char: string; air?: boolean })
           <>
             <h3>{t('fude.readings')}</h3>
             <div class="ja small">
-              {kj.on.join('・')} {kj.on.length > 0 && kj.kun.length > 0 && '｜'} {kj.kun.join('・')}
+              {kj.on.length > 0 && (
+                <div>
+                  <OnLabel /> {kj.on.join('・')}
+                </div>
+              )}
+              {kj.kun.length > 0 && (
+                <div>
+                  <KunLabel /> {kj.kun.join('・')}
+                </div>
+              )}
             </div>
             {kj.words.length > 0 && (
               <>

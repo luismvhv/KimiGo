@@ -1,7 +1,8 @@
 /** Pestaña «Conoce»: el grafo, de dónde viene, qué significa o cómo suena y en qué palabras se usa. */
 import * as wanakana from 'wanakana';
 import { explainGraph, type Graph, type GWord } from '../../core/groups/index.ts';
-import type { Gloss } from '../../core/content/schema.ts';
+import type { Gloss, KanjiItem } from '../../core/content/schema.ts';
+import { KunLabel, OnLabel } from '../shared/InfoTerm.tsx';
 import { profile } from '../../app/store.ts';
 import { speak } from '../../engines/tts/index.ts';
 import { g, t, type Key } from '../../i18n/index.ts';
@@ -40,16 +41,22 @@ export function GraphExplain({ graph, words }: { graph: Graph; words: GWord[] })
       </div>
 
       {graph.kind === 'kana' && graph.item.kind === 'basic' && (
-        <div class="card flat row" style={{ justifyContent: 'center', gap: 14 }}>
-          <span class="brush" style={{ fontSize: '3rem' }}>
-            {graph.item.originKanji}
-          </span>
+        <div class="card flat origin-pair">
+          <figure>
+            <span class="brush" style={{ fontSize: '3rem' }}>
+              {graph.item.originKanji}
+            </span>
+            {graph.item.origin && <figcaption title={t('group.readingKanji')}>{graph.item.origin.reading}</figcaption>}
+          </figure>
           <span class="muted" aria-hidden="true">
             →
           </span>
-          <span class="brush" style={{ fontSize: '3rem' }}>
-            {it.char}
-          </span>
+          <figure>
+            <span class="brush" style={{ fontSize: '3rem' }}>
+              {it.char}
+            </span>
+            <figcaption>{graph.item.romaji}</figcaption>
+          </figure>
         </div>
       )}
 
@@ -61,17 +68,24 @@ export function GraphExplain({ graph, words }: { graph: Graph; words: GWord[] })
           </p>
         ))}
         {graph.kind === 'kanji' && graph.item.components.length > 0 && (
-          <div class="row" style={{ marginTop: 6 }}>
-            {graph.item.components.map((c) => (
-              <span class="pill" key={c.char}>
-                <b class="brush" style={{ fontSize: '1.2rem' }}>
-                  {c.char}
-                </b>{' '}
-                {g(c.name)}
-                {c.role === 'phonetic' && ' · 音'}
-              </span>
-            ))}
-          </div>
+          <>
+            <h3>{t('group.components')}</h3>
+            <p class="small muted" style={{ margin: '0 0 8px' }}>
+              {t('group.componentsHelp')}
+            </p>
+            <div class="row">
+              {graph.item.components.map((c) => (
+                <span class="pill comp-chip" key={c.char}>
+                  <b class="brush" style={{ fontSize: '1.2rem' }}>
+                    {c.char}
+                  </b>{' '}
+                  {g(c.name)}
+                  {c.role === 'phonetic' && ' · 音'}
+                  {c.char === (graph.item as KanjiItem).radical && <small>{t('group.radical')}</small>}
+                </span>
+              ))}
+            </div>
+          </>
         )}
         {graph.kind === 'kana' && (
           <>
@@ -87,13 +101,12 @@ export function GraphExplain({ graph, words }: { graph: Graph; words: GWord[] })
           <div class="ja">
             {graph.item.on.length > 0 && (
               <div>
-                <span class="lbl">{t('dict.on')}:</span>{' '}
-                {graph.item.on.map((x) => `${x} (${wanakana.toRomaji(x).toUpperCase()})`).join('・')}
+                <OnLabel /> {graph.item.on.map((x) => `${x} (${wanakana.toRomaji(x).toUpperCase()})`).join('・')}
               </div>
             )}
             {graph.item.kun.length > 0 && (
               <div>
-                <span class="lbl">{t('dict.kun')}:</span>{' '}
+                <KunLabel />{' '}
                 {graph.item.kun.map((x) => `${x} (${wanakana.toRomaji(x.replace(/[.-]/g, ''))})`).join('・')}
               </div>
             )}

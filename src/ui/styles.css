@@ -356,3 +356,14 @@ a.kpi:hover { border-color: var(--wood); }
 .benefits { list-style: none; padding: 0; margin: 18px 0; display: grid; gap: 12px; }
 .benefits li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: start; }
 .benefits li span { font-size: 1.2rem; text-align: center; }
+
+/* ── Términos explicables (On'yomi / Kun'yomi) ───────────────────────── */
+.info-term { border: none; background: none; padding: 0; font: inherit; color: var(--muted); cursor: pointer;
+  text-decoration: underline dotted; text-underline-offset: 3px; }
+.info-term span { font-size: 0.8em; color: var(--yolk-ink); }
+.info-pop { display: block; margin: 6px 0 10px; padding: 10px 12px; border-radius: 10px; background: var(--yolk-soft);
+  color: var(--text); font-family: var(--font-ui); font-size: 0.88rem; line-height: 1.45; }
+.comp-chip small { margin-left: 4px; padding: 0 6px; border-radius: 99px; background: var(--wood-2); font-size: 0.7rem; color: var(--muted); }
+.origin-pair { display: flex; align-items: center; justify-content: center; gap: 16px; }
+.origin-pair figure { margin: 0; text-align: center; }
+.origin-pair figcaption { font-size: 0.85rem; color: var(--yolk-ink); }
