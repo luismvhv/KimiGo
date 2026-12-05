@@ -1,7 +1,7 @@
 {
   "name": "kimigo",
   "private": true,
-  "version": "0.5.0",
+  "version": "0.5.1",
   "type": "module",
   "description": "KimiGo 君語 — tu propia academia de japonés",
   "scripts": {
@@ -20,7 +20,8 @@
     "engine:sync": "tsx scripts/sync-engine.ts",
     "simulate": "tsx scripts/simulate-learner.ts",
     "icons": "tsx scripts/make-icons.ts",
-    "data:all": "npm run data:fetch && npm run data:build && npm run validate:content"
+    "data:all": "npm run data:fetch && npm run data:build && npm run validate:content",
+    "etymology:next": "tsx scripts/etymology-next.ts"
   },
   "dependencies": {
     "@preact/signals": "^2.11.4",
