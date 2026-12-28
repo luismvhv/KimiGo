@@ -91,7 +91,10 @@ describe('grupos de Fude', () => {
     expect(keys('ニ')).toContain('graph.etymology'); // に viene de 仁, que contiene 二
     expect(explainGraph(graphOf('が'))[0]).toEqual({ key: 'graph.dakuten', vars: { char: 'が', base: 'か' } });
     expect(explainGraph(graphOf('山')).map((l) => l.key)).toEqual(['graph.meaning', 'graph.etymology']);
-    expect(explainGraph(graphOf('晴'))[1]!.key).toBe('graph.phonosemantic');
+    // sin origen redactado (kanji de fuera de 1º–3º) se explica con sus piezas
+    const { etymology: _e, ...seiBare } = graphOf('晴').item as KanjiItem;
+    void _e;
+    expect(explainGraph({ kind: 'kanji', item: seiBare as KanjiItem })[1]!.key).toBe('graph.phonosemantic');
   });
 });
 
@@ -101,5 +104,19 @@ describe('legibilidad de las palabras', () => {
     const known = new Set([...'あいうえお']);
     const best = byReadability(ws, known, 3);
     for (const w of best) expect([...w.w].every((c) => known.has(c))).toBe(true);
+  });
+});
+
+describe('KG-04: origen redactado para todos los kanji de 1º–3º', () => {
+  it('cada kanji tiene etimología en español e inglés y Conoce la usa (sin plantilla genérica)', () => {
+    for (const k of kanji.values()) {
+      if (k.grade > 3) continue;
+      expect(k.etymology?.es, k.char).toBeTruthy();
+      expect(k.etymology?.en, k.char).toBeTruthy();
+      const keys = explainGraph({ kind: 'kanji', item: k }).map((l) => l.key);
+      expect(keys, k.char).toContain('graph.etymology');
+      expect(keys).not.toContain('graph.compoundParts');
+      expect(keys).not.toContain('graph.basicForm');
+    }
   });
 });
