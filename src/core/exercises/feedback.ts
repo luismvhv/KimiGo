@@ -30,6 +30,7 @@ export function hintFor(ex: Exercise, seed = 1): Hint | undefined {
     case 'R2':
     case 'KM':
     case 'KR':
+    case 'KW':
       return eliminate(ex.options.length, ex.answer);
     case 'W5':
       return eliminate(ex.options.length, ex.options.indexOf(ex.answer));
@@ -107,6 +108,9 @@ export function explain(ex: Exercise, given: Given, ctx: ExplainCtx): Explanatio
     case 'KM':
       lines.push({ key: 'why.kanjiMeaning', vars: { char: ex.kanji.char, gloss: ex.kanji.keyword } });
       pickedLine(ex.options, ex.optionJa, given as number);
+      break;
+    case 'KW':
+      lines.push({ key: 'why.kanjiWord', vars: { word: ex.word, kana: ex.options[ex.answer]!, gloss: ex.gloss } });
       break;
     case 'KR':
       lines.push({ key: 'why.kanaRead', vars: { char: ex.kana.char, romaji: ex.kana.romaji } });

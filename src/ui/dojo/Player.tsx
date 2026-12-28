@@ -9,8 +9,11 @@ export function Player({
   onResult,
   onEnd,
   onExit,
+  exam = false,
 }: {
   exercises: Exercise[];
+  /** examen: sin pistas */
+  exam?: boolean;
   onResult: (ex: Exercise, r: ExResult) => Promise<void> | void;
   onEnd: () => void;
   onExit: () => void;
@@ -34,6 +37,7 @@ export function Player({
       <ExerciseView
         key={i}
         ex={ex}
+        exam={exam}
         onDone={async (r) => {
           await onResult(ex, r);
           if (i + 1 >= exercises.length) onEnd();

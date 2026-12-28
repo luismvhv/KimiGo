@@ -19,7 +19,8 @@ import { ReviewSession } from './review/ReviewSession.tsx';
 import { Progress } from './progress/Progress.tsx';
 import { Settings, Credits } from './settings/Settings.tsx';
 import { SyncBadge } from './settings/Account.tsx';
-import { KanaExam } from './exams/KanaExam.tsx';
+import { SectionExam } from './exams/SectionExam.tsx';
+import { isExamSection } from '../core/exams/sections.ts';
 
 const TABS: [string, string, Key][] = [
   ['/', '今', 'nav.today'],
@@ -55,8 +56,11 @@ function Screen({ path }: { path: string }) {
       return <Settings />;
     case 'credits':
       return <Credits />;
-    case 'exam':
-      return <KanaExam />;
+    case 'exam': {
+      // #/exam/kana (enlace antiguo) → examen de hiragana
+      const s = seg[1] === 'kana' || !seg[1] ? 'hira' : seg[1];
+      return isExamSection(s) ? <SectionExam section={s} /> : <FudeHome />;
+    }
     default:
       return <Today />;
   }

@@ -10,6 +10,8 @@ import { groupProgress, profile, repairApp, writing } from '../../app/store.ts';
 import { g, t } from '../../i18n/index.ts';
 import { Yolk } from '../shared/Yolk.tsx';
 import { WordRuby } from '../shared/Ruby.tsx';
+import { examGate, examRecord, type ExamSection } from '../../core/exams/sections.ts';
+import { examTitle } from '../exams/SectionExam.tsx';
 
 /** Siguiente grupo por hacer en el orden de la ruta. */
 export const nextGroup = (groups: FudeGroup[]) => groups.find((gr) => !groupProgress.value.get(gr.id)?.done);
@@ -43,27 +45,74 @@ function GroupCard({ gr, current }: { gr: FudeGroup; current: boolean }) {
   );
 }
 
+/** Estado del examen de una sección: bloqueado (con progreso), listo o aprobado (KG-08). */
+function examStatus(section: ExamSection, all: FudeGroup[]) {
+  const rec = profile.value ? examRecord(section, profile.value) : {};
+  const gate = examGate(section, all, (id) => !!groupProgress.value.get(id)?.done, !!rec.passedAt);
+  return { rec, gate, state: rec.passedAt ? 'passed' : gate.unlocked ? 'ready' : 'locked' } as const;
+}
+
+function ExamItem({ section, all }: { section: ExamSection; all: FudeGroup[] }) {
+  const { rec, gate, state } = examStatus(section, all);
+  return (
+    <a class={`item exam-item ${state}`} href={`#/exam/${section}`}>
+      <span class="ico" aria-hidden="true">
+        {state === 'passed' ? '🟡' : state === 'ready' ? '📝' : '🔒'}
+      </span>
+      <span style={{ flex: 1 }}>
+        <span class="t">{examTitle(section)}</span>
+        <div class="s">
+          {state === 'passed'
+            ? `✓ ${t('fude.exam.passed')}${rec.read !== undefined ? ` · ${Math.round(rec.read * 100)} % / ${Math.round((rec.write ?? 0) * 100)} %` : ''}`
+            : state === 'ready'
+              ? t('fude.exam.ready')
+              : t('fude.exam.locked', { n: gate.done, total: gate.total })}
+        </div>
+        {state === 'locked' && (
+          <div class="bar thin" aria-hidden="true">
+            <i style={{ width: `${(gate.done / Math.max(1, gate.total)) * 100}%` }} />
+          </div>
+        )}
+      </span>
+      <span aria-hidden="true">→</span>
+    </a>
+  );
+}
+
 function Section({
   title,
   groups,
   open,
   onToggle,
   current,
+  section,
+  all,
 }: {
   title: string;
   groups: FudeGroup[];
   open: boolean;
   onToggle: () => void;
   current?: string;
+  section: ExamSection;
+  all: FudeGroup[];
 }) {
   const done = groups.filter((x) => groupProgress.value.get(x.id)?.done).length;
+  const exam = examStatus(section, all).state;
   return (
     <div class="card">
       <button class="section-h" aria-expanded={open} onClick={onToggle}>
         <Yolk value={groups.length ? done / groups.length : 0} size={40} />
         <span style={{ flex: 1 }}>
           <div style={{ fontWeight: 600 }}>{title}</div>
-          <div class="small muted">{t('group.progress', { n: done, total: groups.length })}</div>
+          <div class="small muted">
+            {t('group.progress', { n: done, total: groups.length })}
+            {groups.length > 0 && (
+              <span class={`exam-pill ${exam}`}>
+                {' '}
+                · {t('fude.exam')} {exam === 'passed' ? '✓' : exam === 'ready' ? '📝' : '🔒'}
+              </span>
+            )}
+          </div>
         </span>
         <span aria-hidden="true">{open ? '▴' : '▾'}</span>
       </button>
@@ -72,6 +121,7 @@ function Section({
           {groups.map((gr) => (
             <GroupCard key={gr.id} gr={gr} current={gr.id === current} />
           ))}
+          {groups.length > 0 && <ExamItem section={section} all={all} />}
         </div>
       )}
     </div>
@@ -94,17 +144,16 @@ export function FudeHome() {
       .catch(() => {});
   }, [attempt]);
 
-  const sections: [string, string, FudeGroup[]][] = [
+  const sections: [ExamSection, string, FudeGroup[]][] = [
     ['hira', t('fude.hira') + ' ひらがな', groups.filter((x) => x.script === 'hira')],
     ['kata', t('fude.kata') + ' カタカナ', groups.filter((x) => x.script === 'kata')],
-    ['g1', `1年 · ${t('fude.grade', { n: 1 })}`, groups.filter((x) => x.grade === 1)],
-    ['g2', `2年 · ${t('fude.grade', { n: 2 })}`, groups.filter((x) => x.grade === 2)],
-    ['g3', `3年 · ${t('fude.grade', { n: 3 })}`, groups.filter((x) => x.grade === 3)],
+    ['kanji1', `1年 · ${t('fude.grade', { n: 1 })}`, groups.filter((x) => x.grade === 1)],
+    ['kanji2', `2年 · ${t('fude.grade', { n: 2 })}`, groups.filter((x) => x.grade === 2)],
+    ['kanji3', `3年 · ${t('fude.grade', { n: 3 })}`, groups.filter((x) => x.grade === 3)],
   ];
   const next = nextGroup(groups);
   const nextSection = sections.find(([, , gs]) => gs.some((x) => x.id === next?.id))?.[0];
   const expanded = open ?? nextSection;
-  const kanaDone = groups.filter((x) => x.script !== 'kanji').every((x) => groupProgress.value.get(x.id)?.done);
 
   return (
     <div class="stack">
@@ -142,21 +191,10 @@ export function FudeHome() {
           open={expanded === key}
           onToggle={() => setOpen(expanded === key ? '' : key)}
           current={next?.id}
+          section={key}
+          all={groups}
         />
       ))}
-      <a class="item" href="#/exam/kana" aria-disabled={!kanaDone && !profile.value?.kanaExamPassed}>
-        <span class="ico">{profile.value?.kanaExamPassed ? '🟡' : '📝'}</span>
-        <span>
-          <span class="t">{t('fude.kanaExam')}</span>
-          <div class="s">
-            {profile.value?.kanaExamPassed
-              ? t('exam.passed')
-              : kanaDone
-                ? t('exam.kana.intro')
-                : t('fude.kanaExam.locked')}
-          </div>
-        </span>
-      </a>
       {survival.length > 0 && (
         <div class="card">
           <h3 style={{ marginTop: 0 }}>標識 · {t('fude.survival')}</h3>

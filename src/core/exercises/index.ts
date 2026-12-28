@@ -62,7 +62,18 @@ export type Exercise = Base &
     | { type: 'S2'; ja: string; say: string; accepted: string[]; romaji?: string }
     | { type: 'KR'; kana: KanaItem; options: string[]; answer: number }
     | { type: 'KM'; kanji: KanjiItem; options: Gloss[]; optionJa: string[]; answer: number }
-    | { type: 'TRACE'; char: string; prompt: Gloss | string; strokes: KanaItem['strokes']; stage: 'e' }
+    | { type: 'KW'; char: string; word: string; gloss: string; options: string[]; answer: number }
+    | {
+        type: 'TRACE';
+        char: string;
+        prompt: Gloss | string;
+        strokes: KanaItem['strokes'];
+        stage: 'e';
+        /** examen: muestra el rōmaji aunque estén quitados los ruedines */
+        reveal?: boolean;
+        /** palabra con hueco donde va el grafo (examen de 級) */
+        word?: { before: string; after: string; kana: string };
+      }
   );
 
 export type ExerciseType = Exercise['type'];
@@ -342,6 +353,7 @@ export const SECONDS_PER: Record<ExerciseType, number> = {
   S2: 25,
   KR: 5,
   KM: 7,
+  KW: 8,
   TRACE: 40,
 };
 export const estimateMinutes = (ex: Exercise[]): number => ex.reduce((s, e) => s + SECONDS_PER[e.type], 0) / 60;

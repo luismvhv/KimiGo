@@ -416,3 +416,40 @@ test('Instalar: propone instalar la app con sus ventajas y «Ahora no» la pospo
   await page.waitForTimeout(5000);
   await expect(page.getByRole('dialog', { name: 'Instala KimiGo' })).toBeHidden(); // pospuesto 14 días
 });
+
+test('Exámenes por sección: bloqueado hasta completar los grupos; después, sin pistas', async ({ page }) => {
+  await page.goto('/#/exam/kana'); // enlace antiguo → examen de hiragana
+  await expect(page.getByRole('heading', { name: 'Examen de hiragana' })).toBeVisible();
+  await expect(page.getByText('Examen bloqueado')).toBeVisible();
+  await expect(page.getByText('0 de 16 grupos completados', { exact: false })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Continuar: あ い う え お/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Empezar/ })).toHaveCount(0);
+  // completar todos los grupos de hiragana
+  await page.evaluate(async () => {
+    const groups = (await (await fetch('data/groups.json')).json()) as { id: string; script: string }[];
+    await new Promise<void>((res, rej) => {
+      const r = indexedDB.open('kimigo');
+      r.onsuccess = () => {
+        const tx = r.result.transaction('groups', 'readwrite');
+        for (const g of groups.filter((x) => x.script === 'hira'))
+          tx.objectStore('groups').put({ id: g.id, step: 99, done: true, best: 1, updated: Date.now() });
+        tx.oncomplete = () => {
+          r.result.close();
+          res();
+        };
+        tx.onerror = () => rej(tx.error);
+      };
+    });
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Empezar (20 preguntas)' }).click();
+  await expect(page.getByText('1/20')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Pista/ })).toHaveCount(0);
+  page.once('dialog', (d) => void d.accept());
+  await page.getByRole('button', { name: 'Cerrar' }).click();
+  await expect(page.getByRole('button', { name: 'Empezar (20 preguntas)' })).toBeVisible();
+  // en Fude: hiragana listo, katakana sigue bloqueado
+  await page.goto('/#/fude');
+  await page.getByRole('button', { name: /Hiragana/ }).click();
+  await expect(page.getByRole('link', { name: /Examen de hiragana.*Listo para hacerlo/ })).toBeVisible();
+});

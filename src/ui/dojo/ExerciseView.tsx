@@ -277,7 +277,17 @@ function SpeakEx({
   );
 }
 
-function ExerciseBody({ ex, onFinish, hint }: { ex: Exercise; onFinish: Fin; hint?: Hint }) {
+function ExerciseBody({
+  ex,
+  onFinish,
+  hint,
+  exam = false,
+}: {
+  ex: Exercise;
+  onFinish: Fin;
+  hint?: Hint;
+  exam?: boolean;
+}) {
   const [typed, setTyped] = useState<{ ok: boolean } | undefined>();
   const [built, setBuilt] = useState<number[]>([]);
   const wheels = profile.value?.romajiTrainingWheels ?? true;
@@ -350,6 +360,24 @@ function ExerciseBody({ ex, onFinish, hint }: { ex: Exercise; onFinish: Fin; hin
         <>
           <div class="huge">{ex.kanji.char}</div>
           <Choice options={ex.options} answer={ex.answer} render={glossR} onFinish={onFinish} off={off} />
+        </>
+      );
+    case 'KW':
+      return (
+        <>
+          <div class="big-ja center" style={{ fontSize: '2.6rem' }}>
+            {ex.word}
+          </div>
+          <Choice
+            options={ex.options}
+            answer={ex.answer}
+            render={(o) => String(o)}
+            off={off}
+            onFinish={(r) => {
+              void speak(ex.options[ex.answer]!);
+              onFinish(r);
+            }}
+          />
         </>
       );
     case 'KR':
@@ -514,18 +542,26 @@ function ExerciseBody({ ex, onFinish, hint }: { ex: Exercise; onFinish: Fin; hin
           <div class="center" style={{ fontSize: '1.2rem', marginBottom: 8 }}>
             {typeof ex.prompt === 'string' ? (
               <span class="row" style={{ justifyContent: 'center' }}>
-                {wheels && <span class="pill yolk">{ex.prompt}</span>}
+                {(wheels || ex.reveal) && <span class="pill yolk">{ex.prompt}</span>}
                 <Speaker text={ex.char} slow={false} auto />
               </span>
             ) : (
               <b>{g(ex.prompt)}</b>
+            )}
+            {ex.word && (
+              <div class="ja" style={{ marginTop: 6 }}>
+                {ex.word.before}
+                <span class="blank">＿</span>
+                {ex.word.after}
+                <span class="muted small">（{ex.word.kana}）</span>
+              </div>
             )}
           </div>
           <TracePad
             strokes={ex.strokes}
             guide="none"
             mode="free"
-            maxHints={1}
+            maxHints={exam ? 0 : 1}
             onDone={(r) => {
               const s = charScore(r.firstTryOk, r.total);
               onFinish({
@@ -557,7 +593,16 @@ function Why({ e }: { e: Explanation }) {
   );
 }
 
-export function ExerciseView({ ex, onDone }: { ex: Exercise; onDone: (r: ExResult) => void }) {
+export function ExerciseView({
+  ex,
+  onDone,
+  exam = false,
+}: {
+  ex: Exercise;
+  onDone: (r: ExResult) => void;
+  /** examen: sin pistas */
+  exam?: boolean;
+}) {
   const t0 = useRef(performance.now());
   const [result, setResult] = useState<(ExResult & { why?: Explanation }) | undefined>();
   const [hint, setHint] = useState<Hint | undefined>();
@@ -566,7 +611,8 @@ export function ExerciseView({ ex, onDone }: { ex: Exercise; onDone: (r: ExResul
     setResult(undefined);
     setHint(undefined);
   }, [ex]);
-  const available = ex.type === 'present' || ex.type === 'TRACE' ? undefined : hintFor(ex, Math.round(t0.current));
+  const available =
+    exam || ex.type === 'present' || ex.type === 'TRACE' ? undefined : hintFor(ex, Math.round(t0.current));
 
   const finish: Fin = ({ given, ...r }) => {
     const hints = ex.type === 'TRACE' ? (((r.detail as { hints?: number })?.hints ?? 0) as number) : hint ? 1 : 0;
@@ -588,7 +634,7 @@ export function ExerciseView({ ex, onDone }: { ex: Exercise; onDone: (r: ExResul
   return (
     <div class="stack" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
       {ex.type !== 'present' && <div class="prompt">{t(`ex.${ex.type}` as Key)}</div>}
-      <ExerciseBody ex={ex} onFinish={finish} hint={hint} />
+      <ExerciseBody ex={ex} onFinish={finish} hint={hint} exam={exam} />
       {available && !result && (
         <div class="hint-row">
           {!hint ? (

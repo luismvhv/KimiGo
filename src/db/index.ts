@@ -1,6 +1,7 @@
 /**
  * Estado persistente local-first (PLAN §6.1) con Dexie sobre IndexedDB, y copias JSON.
  */
+import type { ExamRecord, ExamSection } from '../core/exams/sections.ts';
 import Dexie, { type EntityTable } from 'dexie';
 import type { CardRow } from '../core/srs/index.ts';
 import type { Gloss, Grade, Lang, Skill, Star } from '../core/content/schema.ts';
@@ -57,8 +58,11 @@ export interface Profile {
   romajiTrainingWheels: boolean;
   /** rōmaji debajo del japonés en Dōjō */
   romajiInDojo?: boolean;
+  /** aprobado el examen de kana (los dos silabarios): apaga el rōmaji */
   kanaExamPassed: boolean;
   kanaExamLastFail?: number;
+  /** exámenes por sección de Fude (KG-08) */
+  exams?: Partial<Record<ExamSection, ExamRecord>>;
   studyDaysPerWeek: number;
   placementDone: boolean;
   /** protector de racha disponible esta semana */
