@@ -353,5 +353,9 @@
   "reading.kun.title": "Kun'yomi (訓読み) · Japanese reading",
   "reading.kun.text": "The Japanese word that already existed for that meaning and was written with the kanji. Usually used when the kanji stands alone or with hiragana: 三つ (mittsu), 山 (yama).",
   "reading.more": "What it means",
-  "graph.culture": "🇯🇵 {text}"
+  "graph.culture": "🇯🇵 {text}",
+  "print.title": "Handwritten and printed",
+  "print.hand": "Handwritten (school style)",
+  "print.print": "Printed",
+  "print.traceHint": "This is how it's written by hand. On signs and screens it may look a little different:"
 }

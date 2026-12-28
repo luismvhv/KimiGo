@@ -106,7 +106,7 @@ export function CharPage({ char, air = false }: { char: string; air?: boolean })
             ← {t('common.back')}
           </button>
           <span class="spacer" />
-          <b class="brush" style={{ fontSize: '1.6rem' }}>
+          <b class="hand" style={{ fontSize: '1.6rem' }}>
             {k.char}
           </b>
         </div>
@@ -161,7 +161,7 @@ export function CharPage({ char, air = false }: { char: string; air?: boolean })
                 </div>
                 <div class="small">
                   <span class="muted">{t('fude.origin')}: </span>
-                  <span class="brush" style={{ fontSize: '1.4rem' }}>
+                  <span class="hand" style={{ fontSize: '1.4rem' }}>
                     {kn.originKanji}
                   </span>
                   {kn.origin && <span class="muted"> ({kn.origin.reading})</span>} → {kn.char}
@@ -186,7 +186,7 @@ export function CharPage({ char, air = false }: { char: string; air?: boolean })
             <div class="row">
               {kj.components.map((c) => (
                 <span class="pill" key={c.char}>
-                  <b class="brush" style={{ fontSize: '1.2rem' }}>
+                  <b class="hand" style={{ fontSize: '1.2rem' }}>
                     {c.char}
                   </b>{' '}
                   {g(c.name)} {c.role === 'phonetic' && '· 音'}
@@ -316,7 +316,7 @@ export function CharPage({ char, air = false }: { char: string; air?: boolean })
         {st.stage === 'd' && (
           <>
             <div class="row" style={{ justifyContent: 'center' }}>
-              <span class="brush" style={{ fontSize: '3.5rem', lineHeight: 1 }}>
+              <span class="hand" style={{ fontSize: '3.5rem', lineHeight: 1 }}>
                 {k.char}
               </span>
             </div>

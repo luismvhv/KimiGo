@@ -43,7 +43,7 @@ export function GraphExplain({ graph, words }: { graph: Graph; words: GWord[] })
       {graph.kind === 'kana' && graph.item.kind === 'basic' && (
         <div class="card flat origin-pair">
           <figure>
-            <span class="brush" style={{ fontSize: '3rem' }}>
+            <span class="hand" style={{ fontSize: '3rem' }}>
               {graph.item.originKanji}
             </span>
             {graph.item.origin && <figcaption title={t('group.readingKanji')}>{graph.item.origin.reading}</figcaption>}
@@ -52,7 +52,7 @@ export function GraphExplain({ graph, words }: { graph: Graph; words: GWord[] })
             →
           </span>
           <figure>
-            <span class="brush" style={{ fontSize: '3rem' }}>
+            <span class="hand" style={{ fontSize: '3rem' }}>
               {it.char}
             </span>
             <figcaption>{graph.item.romaji}</figcaption>
@@ -76,7 +76,7 @@ export function GraphExplain({ graph, words }: { graph: Graph; words: GWord[] })
             <div class="row">
               {graph.item.components.map((c) => (
                 <span class="pill comp-chip" key={c.char}>
-                  <b class="brush" style={{ fontSize: '1.2rem' }}>
+                  <b class="hand" style={{ fontSize: '1.2rem' }}>
                     {c.char}
                   </b>{' '}
                   {g(c.name)}
@@ -94,6 +94,23 @@ export function GraphExplain({ graph, words }: { graph: Graph; words: GWord[] })
           </>
         )}
       </div>
+
+      {graph.kind === 'kana' && graph.item.printNote && (
+        <div class="card flat">
+          <h3 style={{ marginTop: 0 }}>{t('print.title')}</h3>
+          <div class="print-pair">
+            <figure>
+              <span class="hand">{it.char}</span>
+              <figcaption>{t('print.hand')}</figcaption>
+            </figure>
+            <figure>
+              <span class="ja">{it.char}</span>
+              <figcaption>{t('print.print')}</figcaption>
+            </figure>
+          </div>
+          <p style={{ margin: '8px 0 0' }}>{g(graph.item.printNote)}</p>
+        </div>
+      )}
 
       {graph.kind === 'kanji' && (
         <div class="card flat">
@@ -121,12 +138,12 @@ export function GraphExplain({ graph, words }: { graph: Graph; words: GWord[] })
             {words.slice(0, 4).map((w) => (
               <div class="row" key={w.w}>
                 {graph.kind === 'kanji' ? (
-                  <ruby class="ja" style={{ fontSize: '1.35rem' }}>
+                  <ruby class="hand" style={{ fontSize: '1.35rem' }}>
                     {w.w}
                     <rt>{w.kana}</rt>
                   </ruby>
                 ) : (
-                  <span class="ja" style={{ fontSize: '1.35rem' }}>
+                  <span class="hand" style={{ fontSize: '1.35rem' }}>
                     {[...w.w].map((c, i) => (
                       <span key={i} style={c === it.char ? { color: 'var(--yolk-ink)', fontWeight: 700 } : undefined}>
                         {c}

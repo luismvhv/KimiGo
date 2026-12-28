@@ -15,13 +15,14 @@
     "test:cov": "vitest run --coverage",
     "test:e2e": "playwright test --trace off",
     "data:fetch": "tsx scripts/fetch-sources.ts",
-    "data:build": "tsx scripts/build-data.ts",
+    "data:build": "tsx scripts/build-data.ts && tsx scripts/make-font.ts",
     "validate:content": "tsx scripts/validate-content.ts",
     "engine:sync": "tsx scripts/sync-engine.ts",
     "simulate": "tsx scripts/simulate-learner.ts",
     "icons": "tsx scripts/make-icons.ts",
     "data:all": "npm run data:fetch && npm run data:build && npm run validate:content",
-    "etymology:next": "tsx scripts/etymology-next.ts"
+    "etymology:next": "tsx scripts/etymology-next.ts",
+    "font:build": "tsx scripts/make-font.ts"
   },
   "dependencies": {
     "@preact/signals": "^2.11.4",
@@ -45,6 +46,7 @@
     "globals": "^17.15.0",
     "kuromoji": "^0.1.2",
     "prettier": "^3.10.1",
+    "subset-font": "^2.10.0",
     "svg-path-properties": "^2.2.0",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",

@@ -249,9 +249,18 @@ export function GroupPage({ id }: { id: string }) {
       )}
       {cur.kind === 'trace' && (
         <div class="card">
-          <div class="center brush" style={{ fontSize: '2.2rem' }}>
+          <div class="center hand" style={{ fontSize: '2.4rem' }}>
             {cur.char}
           </div>
+          {(() => {
+            const gr = data.graphs.get(cur.char);
+            return gr?.kind === 'kana' && gr.item.printNote ? (
+              <p class="print-hint">
+                {t('print.traceHint')}
+                <span class="ja">{cur.char}</span>
+              </p>
+            ) : null;
+          })()}
           <GraphTrace
             key={cur.char}
             char={cur.char}
@@ -265,7 +274,7 @@ export function GroupPage({ id }: { id: string }) {
       {cur.kind === 'practice' && (
         <div class="card center stack">
           <p>{t('group.toPractice')}</p>
-          <div class="row ja" style={{ justifyContent: 'center', fontSize: '2rem', gap: 14 }}>
+          <div class="row hand" style={{ justifyContent: 'center', fontSize: '2rem', gap: 14 }}>
             {group.chars.map((c) => (
               <span key={c}>{c}</span>
             ))}

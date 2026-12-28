@@ -33,7 +33,7 @@ export function FudeSet({ chars }: { chars: string[] }) {
       </div>
       {next ? (
         <a class="btn yolk block" href={`#/fude/c/${encodeURIComponent(next)}`}>
-          {t('fude.practiceNext')}: <span class="ja">{next}</span>
+          {t('fude.practiceNext')}: <span class="hand">{next}</span>
         </a>
       ) : (
         <p class="feedback ok">{t('fude.setDone')}</p>

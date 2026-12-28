@@ -63,6 +63,8 @@ export const KanaItem = z.object({
     })
     .optional(),
   mnemonic: Gloss,
+  /** diferencia entre la forma de imprenta y la escrita a mano (KG-07) */
+  printNote: Gloss.optional(),
   strokes: z.array(Stroke).min(1),
 });
 export type KanaItem = z.infer<typeof KanaItem>;

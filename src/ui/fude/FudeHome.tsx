@@ -26,7 +26,7 @@ function GroupCard({ gr, current }: { gr: FudeGroup; current: boolean }) {
     >
       <Yolk value={value} size={44} />
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span class="t ja" style={{ fontSize: '1.25rem', letterSpacing: '0.08em' }}>
+        <span class="t hand" style={{ fontSize: '1.3rem', letterSpacing: '0.08em' }}>
           {gr.chars.map((c) => (
             <span key={c} style={{ color: writing.value.get(c)?.stage === 'done' ? 'var(--text)' : 'var(--muted)' }}>
               {c}
@@ -124,7 +124,7 @@ export function FudeHome() {
       )}
       {next && (
         <a class="btn yolk block" href={`#/fude/g/${encodeURIComponent(next.id)}`}>
-          {t('common.continue')}: <span class="ja">{next.chars.join(' ')}</span>
+          {t('common.continue')}: <span class="hand">{next.chars.join(' ')}</span>
         </a>
       )}
       <a class="item" href="#/fude/unpitsu">

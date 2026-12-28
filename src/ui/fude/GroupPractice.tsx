@@ -42,7 +42,7 @@ function Options({
         <button
           type="button"
           key={i}
-          class="option ja"
+          class="option hand"
           style={big ? { fontSize: '2rem', textAlign: 'center' } : undefined}
           disabled={picked !== undefined}
           data-state={
@@ -70,7 +70,7 @@ function Options({
 
 function Blank({ before, after }: { before: string; after: string }) {
   return (
-    <div class="big-ja center">
+    <div class="big-ja hand center">
       {before}
       <span style={{ display: 'inline-block', minWidth: '1.1em', borderBottom: '3px solid var(--yolk)' }}>{'　'}</span>
       {after}
@@ -146,7 +146,7 @@ function GxBody({
     case 'G_READ':
       return (
         <>
-          <div class="big-ja center">
+          <div class="big-ja hand center">
             {[...ex.word.w].map((c, i) => (
               <span key={i} style={c === ex.char ? { color: 'var(--yolk-ink)' } : undefined}>
                 {c}
@@ -194,7 +194,7 @@ function GxBody({
       };
       return (
         <>
-          <div class="big-ja center">{ex.word.w}</div>
+          <div class="big-ja hand center">{ex.word.w}</div>
           {hint && <div class="center muted">{ex.word.romaji}</div>}
           <button
             type="button"
@@ -302,7 +302,7 @@ export function GroupPractice({
               )}
               <p>
                 {t('gx.whyChar', { char: ex.char })}{' '}
-                <span class="brush" style={{ fontSize: '2rem' }}>
+                <span class="hand" style={{ fontSize: '2rem' }}>
                   {ex.char}
                 </span>
               </p>

@@ -142,6 +142,15 @@ function buildKana() {
       ...(h ? { hiraChar: h.char, hiraKanji: h.origin } : {}),
     });
   }
+  // diferencias imprenta / a mano (KG-07); los kana con dakuten heredan la de su base
+  const print = YAML.parse(fs.readFileSync(path.join(CONTENT, 'kana/print-forms.yaml'), 'utf8')) as Record<
+    string,
+    { es: string; en: string }
+  >;
+  for (const it of items) {
+    const note = print[it.char] ?? print[it.char.normalize('NFD')[0]!];
+    if (note) it.printNote = note;
+  }
   write('kana.json', items);
   return items;
 }

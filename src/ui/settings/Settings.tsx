@@ -146,6 +146,7 @@ export function Credits() {
       'Ulrich Apel y colaboradores — trazos y componentes',
       'CC BY-SA 3.0 (los datos derivados de public/data se publican como CC BY-SA)',
     ],
+    ['Klee One', 'Fontworks — letra escolar (教科書体) de Fude, recortada', 'SIL Open Font License 1.1'],
     ['KANJIDIC2 · JMdict', 'Electronic Dictionary Research and Development Group (EDRDG), vía Kantoro', 'CC BY-SA 4.0'],
     ['Lista 学年別漢字配当表', 'MEXT, 2020', 'Lista pública'],
     ['kuromoji.js + IPADIC', 'Motor japonés de Kantoro', 'Apache 2.0 + licencia NAIST'],

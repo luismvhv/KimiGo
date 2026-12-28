@@ -353,5 +353,9 @@
   "reading.kun.title": "Kun'yomi (訓読み) · lectura japonesa",
   "reading.kun.text": "La palabra japonesa que ya existía para ese significado y que se escribió con el kanji. Se suele usar cuando el kanji va solo o con hiragana: 三つ (mittsu), 山 (yama).",
   "reading.more": "Qué significa",
-  "graph.culture": "🇯🇵 {text}"
+  "graph.culture": "🇯🇵 {text}",
+  "print.title": "A mano y en imprenta",
+  "print.hand": "A mano (letra escolar)",
+  "print.print": "En imprenta",
+  "print.traceHint": "Así se escribe a mano. En carteles y pantallas puede verse algo distinto:"
 }
