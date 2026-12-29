@@ -46,6 +46,8 @@ export interface DialogueLine {
   ja: string;
   kana: string;
   gloss: Gloss;
+  /** lo calcula la app con el motor de Kantoro (KG-11) */
+  romaji?: string;
 }
 
 export interface AiLesson {
@@ -188,3 +190,6 @@ export function aiSections(l: AiLesson): { lesson: Lesson; units: Unit[] }[] {
   const pool = { words: l.words, phrases: l.phrases, pairs: [] };
   return l.lessons.map((lesson) => ({ lesson, units: unitsOf(lesson, pool) }));
 }
+
+/** ¿Falta rōmaji en alguna palabra, frase o línea del diálogo? (lecciones creadas antes de KG-11) */
+export const missingRomaji = (l: AiLesson): boolean => [...l.words, ...l.phrases, ...l.dialogue].some((x) => !x.romaji);

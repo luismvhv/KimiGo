@@ -5,7 +5,8 @@
 import { signal } from '@preact/signals';
 import { db, type AiLessonRow } from '../db/index.ts';
 import type { LessonPool } from '../core/exercises/index.ts';
-import { cleanLesson, type AiLesson } from '../core/ai/lesson.ts';
+import { cleanLesson, missingRomaji, type AiLesson } from '../core/ai/lesson.ts';
+import { phraseRomaji, romanize } from '../engines/jp/client.ts';
 import { AI_DAILY_LIMIT, type AiLevel } from '../core/ai/schema.ts';
 import { cloudUser } from './cloud.ts';
 
@@ -43,6 +44,43 @@ export const aiLessons = (): Promise<AiLessonRow[]> => db.ai.orderBy('createdAt'
 export async function aiLesson(id: string): Promise<{ row: AiLessonRow; lesson: AiLesson } | undefined> {
   const row = await db.ai.get(id);
   return row && isAiLesson(row.lesson) ? { row, lesson: row.lesson } : undefined;
+}
+
+const within = <T>(p: Promise<T>, ms: number): Promise<T | undefined> =>
+  Promise.race([p, new Promise<undefined>((r) => setTimeout(() => r(undefined), ms))]);
+
+/**
+ * Añade el rōmaji que falte con el motor de Kantoro, como el del contenido del build (KG-11):
+ * palabras con el conversor; frases y diálogo con el analizador, para leer は/へ/を como wa/e/o.
+ * Si el motor no carga a tiempo, devuelve undefined y la lección se queda como estaba.
+ */
+export async function withRomaji(l: AiLesson): Promise<AiLesson | undefined> {
+  if (!missingRomaji(l)) return l;
+  const work = async (): Promise<AiLesson> => {
+    const wr = await romanize(l.words.map((w) => w.kana));
+    const words = l.words.map((w, i) => (w.romaji ? w : { ...w, romaji: wr[i] }));
+    const phrases = [];
+    for (const p of l.phrases) phrases.push(p.romaji ? p : { ...p, romaji: await phraseRomaji(p.ja, p.kana) });
+    const dialogue = [];
+    for (const d of l.dialogue) dialogue.push(d.romaji ? d : { ...d, romaji: await phraseRomaji(d.ja, d.kana) });
+    return { ...l, words, phrases, dialogue };
+  };
+  try {
+    return await within(work(), 25_000);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Completa y guarda el rōmaji de una lección ya creada; devuelve la fila actualizada. */
+export async function ensureAiRomaji(id: string): Promise<{ row: AiLessonRow; lesson: AiLesson } | undefined> {
+  const x = await aiLesson(id);
+  if (!x || !missingRomaji(x.lesson)) return x;
+  const lesson = await withRomaji(x.lesson);
+  if (!lesson || missingRomaji(lesson)) return x;
+  const row = { ...x.row, lesson, updated: Date.now() };
+  await db.ai.put(row);
+  return { row, lesson };
 }
 
 /** Palabras y frases de todas las lecciones con IA (para el repaso espaciado). */
@@ -105,8 +143,9 @@ async function request(topic: string, level: AiLevel): Promise<CreateResult> {
     }
     const res = data as { lesson?: unknown; remaining?: number; level?: AiLevel };
     const id = newId();
-    const lesson = cleanLesson(res.lesson, { id, topic, level: res.level ?? level });
-    if (!lesson) return { ok: false, error: 'invalid' };
+    const clean = cleanLesson(res.lesson, { id, topic, level: res.level ?? level });
+    if (!clean) return { ok: false, error: 'invalid' };
+    const lesson = (await withRomaji(clean)) ?? clean;
     const now = Date.now();
     await db.ai.put({ id, topic, createdAt: now, lesson, done: [], updated: now });
     return { ok: true, id, remaining: res.remaining };

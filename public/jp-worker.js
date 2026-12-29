@@ -25,7 +25,7 @@ class DictXHR {
   }
 }
 self.XMLHttpRequest = DictXHR;
-importScripts('vendor/kantoro-engine/lib/kuromoji.js');
+importScripts('vendor/kantoro-engine/lib/kuromoji.js', 'vendor/kantoro-engine/engine/romaji.js');
 
 const url = (rel) => new URL(rel, self.location).href;
 const t0 = performance.now();
@@ -39,12 +39,18 @@ ready.then(
 
 self.onmessage = async (ev) => {
   const m = ev.data;
+  // kana → rōmaji con el conversor de Kantoro (no necesita el diccionario)
+  if (m.op === 'romaji') {
+    postMessage({ id: m.id, rom: m.kana.map((k) => self.RJRomaji.kanaToRomaji(String(k))) });
+    return;
+  }
   try {
     const tk = await ready;
     const toks = tk.tokenize(String(m.text).normalize('NFKC')).map((t) => ({
       surface_form: t.surface_form,
       pos: t.pos,
       pos_detail_1: t.pos_detail_1,
+      basic_form: t.basic_form,
       reading: t.reading,
       pronunciation: t.pronunciation,
     }));
