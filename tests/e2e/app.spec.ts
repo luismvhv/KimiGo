@@ -18,6 +18,9 @@ test('arranca, muestra el plan de hoy y navega por las pestañas', async ({ page
   await expect(page.getByRole('heading', { name: /Fude/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /あいうえお/ }).first()).toBeVisible();
   await page.getByRole('link', { name: 'Dōjō' }).click();
+  // tres modos; el reto personal muestra la ruta de temas aunque aún no haya meta
+  await expect(page.getByText('Exámenes oficiales')).toBeVisible();
+  await page.getByRole('link', { name: /Reto personal/ }).click();
   await expect(page.getByText('Saludos y cortesía')).toBeVisible();
   await page.getByRole('link', { name: 'Progreso' }).click();
   await expect(page.getByText('Sellos de estación', { exact: false })).toBeVisible();
@@ -220,17 +223,15 @@ test('Dōjō: ruta de unidades cortas, pista, explicación del error y repetici�
       .catch(() => {});
   // como mucho 10 preguntas
   const counter = await page.locator('.player .top .small').innerText();
-  // pista: elimina opciones
-  await page.getByRole('button', { name: /Pista/ }).click();
-  await expect(page.locator('button.option[data-state="off"]')).toHaveCount(2);
-  // responde mal a propósito: aparece el porqué
-  const wrong = page.locator('button.option:not([data-state="off"])');
-  const n = await wrong.count();
-  for (let i = 0; i < n; i++) {
-    await wrong.nth(i).click();
-    break;
+  // pista: en las preguntas de elegir elimina opciones (el orden de las preguntas es aleatorio:
+  // si la primera es de escribir, la pista da la primera letra)
+  if (await page.locator('button.option').first().isVisible()) {
+    await page.getByRole('button', { name: /Pista/ }).click();
+    await expect(page.locator('button.option[data-state="off"]')).toHaveCount(2);
+    // responde mal a propósito: aparece el porqué
+    await page.locator('button.option:not([data-state="off"])').first().click();
+    if (await page.locator('.feedback.bad').isVisible()) await expect(page.locator('.why')).toBeVisible();
   }
-  if (await page.locator('.feedback.bad').isVisible()) await expect(page.locator('.why')).toBeVisible();
   expect(counter).toMatch(/^\d+\/\d+$/);
   await playUnit(page);
   const passed = await page.getByText('¡Unidad superada!').isVisible();
@@ -452,4 +453,143 @@ test('Exámenes por sección: bloqueado hasta completar los grupos; después, si
   await page.goto('/#/fude');
   await page.getByRole('button', { name: /Hiragana/ }).click();
   await expect(page.getByRole('link', { name: /Examen de hiragana.*Listo para hacerlo/ })).toBeVisible();
+});
+
+test('Dōjō · Reto personal: el veredicto cambia con el tiempo y se guarda la meta', async ({ page }) => {
+  await page.goto('/#/dojo/reto');
+  await expect(page.getByText('Saludos y cortesía')).toBeVisible();
+  await page.getByRole('button', { name: 'Definir mi meta' }).click();
+  await page.getByText('Conversar con nativos').click();
+  await page.getByRole('button', { name: '3 meses' }).click();
+  await page.getByRole('radio', { name: '15 min' }).click();
+  await expect(page.locator('.verdict.tooAmbitious')).toBeVisible();
+  await page.getByRole('button', { name: '12 meses' }).click();
+  await page.getByRole('radio', { name: '2.5 h' }).click();
+  await expect(page.locator('.verdict.tooAmbitious')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Empezar el reto' }).click();
+  await expect(page.getByRole('heading', { name: 'Conversar con nativos' })).toBeVisible();
+  await page.goto('/#/dojo');
+  await expect(page.locator('.mode-card.main')).toContainText('Conversar con nativos');
+});
+
+test('Dōjō · JLPT: prueba de nivel y simulacro N5 en modo práctica hasta los resultados', async ({ page }) => {
+  await page.goto('/#/dojo/jlpt/N5/mock');
+  await expect(page.getByRole('link', { name: 'Ir a la ruta N5' })).toBeVisible();
+  // prueba de nivel: «No lo sé» en todo → empezar por el kana
+  await page.goto('/#/dojo/jlpt/diagnostic');
+  for (let i = 0; i < 15; i++) await page.getByRole('button', { name: 'No lo sé' }).click();
+  await expect(page.getByRole('heading', { name: 'Empieza por el kana' })).toBeVisible();
+  // con el nivel ya demostrado (n5Ready) el simulacro se abre sin hacer la ruta
+  await page.evaluate(async () => {
+    await new Promise<void>((res, rej) => {
+      const r = indexedDB.open('kimigo');
+      r.onsuccess = () => {
+        const tx = r.result.transaction('profile', 'readwrite');
+        const st = tx.objectStore('profile');
+        const g = st.getAll();
+        g.onsuccess = () => st.put({ ...g.result[0], jlpt: { placement: 'n5Ready', placedAt: Date.now() } });
+        tx.oncomplete = () => {
+          r.result.close();
+          res();
+        };
+        tx.onerror = () => rej(tx.error);
+      };
+    });
+  });
+  await page.goto('/#/dojo/jlpt/N5/mock');
+  await page.reload();
+  await page.getByRole('radio', { name: /Práctica/ }).click();
+  await page.getByRole('button', { name: 'Empezar el simulacro' }).click();
+  await expect(page.getByText('Pregunta 1 de 21')).toBeVisible();
+  await page.locator('.mock-opt').first().click();
+  page.on('dialog', (d) => void d.accept());
+  for (const n of [21, 22, 24]) {
+    if (n !== 21) await page.getByRole('button', { name: 'Empezar esta parte' }).click();
+    await page.getByRole('button', { name: `Pregunta ${n} de ${n}` }).click();
+    await page.getByRole('button', { name: 'Terminar esta parte' }).click();
+  }
+  await expect(page.getByText(/Todavía no|¡Aprobado!/)).toBeVisible();
+  await expect(page.getByText('/180').first()).toBeVisible();
+});
+
+test('Dōjō · Tema a medida (IA): pide iniciar sesión y una lección guardada se practica como una unidad', async ({
+  page,
+}) => {
+  await page.goto('/#/dojo/ia');
+  await expect(page.getByRole('button', { name: 'Iniciar sesión con Google' })).toBeVisible();
+  const lesson = {
+    id: 'e2e',
+    topic: 'Pedir en un restaurante',
+    level: 'N5',
+    title: { es: 'En el restaurante', en: 'At the restaurant' },
+    ja: '{店|みせ}で',
+    situation: { es: 'Pides la comida.', en: 'You order food.' },
+    words: ['みず', 'おちゃ', 'ごはん', 'にく', 'さかな'].map((k, i) => ({
+      id: `w.ai.e2e.${i + 1}`,
+      surface: k,
+      kana: k,
+      gloss: { es: `palabra ${i + 1}`, en: `word ${i + 1}` },
+      pos: 'noun',
+      themes: ['ai:e2e'],
+      star: 1,
+      source: 'curated',
+    })),
+    phrases: ['みずをください', 'おちゃをください', 'ごはんをください'].map((k, i) => ({
+      id: `p.ai.e2e.${i + 1}`,
+      ja: k + '。',
+      kana: k,
+      gloss: { es: `frase ${i + 1}`, en: `phrase ${i + 1}` },
+      accepted: [],
+      theme: 'ai:e2e',
+      star: 1,
+    })),
+    dialogue: [
+      { speaker: 'A', ja: 'いらっしゃいませ。', kana: 'いらっしゃいませ', gloss: { es: 'Bienvenido', en: 'Welcome' } },
+      {
+        speaker: 'B',
+        ja: 'みずをください。',
+        kana: 'みずをください',
+        gloss: { es: 'Agua, por favor', en: 'Water, please' },
+      },
+    ],
+    tips: [],
+    lessons: [
+      {
+        id: 'L.ai.e2e.1',
+        title: { es: 'Vocabulario', en: 'Vocabulary' },
+        items: [1, 2, 3, 4, 5].map((n) => `w.ai.e2e.${n}`),
+      },
+      { id: 'L.ai.e2e.2', title: { es: 'Frases', en: 'Phrases' }, items: [1, 2, 3].map((n) => `p.ai.e2e.${n}`) },
+    ],
+    dropped: 0,
+  };
+  await page.evaluate(async (l) => {
+    await new Promise<void>((res, rej) => {
+      const r = indexedDB.open('kimigo');
+      r.onsuccess = () => {
+        const tx = r.result.transaction('ai', 'readwrite');
+        tx.objectStore('ai').put({
+          id: 'e2e',
+          topic: l.topic,
+          createdAt: Date.now(),
+          lesson: l,
+          done: [],
+          updated: Date.now(),
+        });
+        tx.oncomplete = () => {
+          r.result.close();
+          res();
+        };
+        tx.onerror = () => rej(tx.error);
+      };
+    });
+  }, lesson);
+  await page.reload();
+  await page.getByRole('link', { name: /En el restaurante/ }).click();
+  await expect(page.getByRole('heading', { name: 'Diálogo' })).toBeVisible();
+  await expect(page.locator('.unit[data-s="current"]')).toHaveCount(1);
+  await page.getByRole('link', { name: 'Empezar' }).click();
+  await page.locator('.player').waitFor();
+  await playUnit(page);
+  await expect(page.getByText(/¡Unidad superada!|Casi/)).toBeVisible();
 });

@@ -9,6 +9,16 @@ import { FudeHome } from './fude/FudeHome.tsx';
 import { CharPage } from './fude/CharPage.tsx';
 import { Unpitsu } from './fude/Unpitsu.tsx';
 import { DojoHome } from './dojo/DojoHome.tsx';
+import { ChallengePage } from './dojo/ChallengePage.tsx';
+import { JlptHome } from './jlpt/JlptHome.tsx';
+import { JlptLevel } from './jlpt/JlptLevel.tsx';
+import { MockExam } from './jlpt/MockExam.tsx';
+import { Diagnostic } from './jlpt/Diagnostic.tsx';
+import { JLPT_LEVELS, type JlptLevel as Level } from '../core/jlpt/index.ts';
+import { AiHome } from './ai/AiHome.tsx';
+import { AiLessonPage } from './ai/AiLessonPage.tsx';
+import { AiUnitPage } from './ai/AiUnitPage.tsx';
+import { UNIT_ORDER } from '../core/units/index.ts';
 import { ThemePage } from './dojo/ThemePage.tsx';
 import { UnitPage } from './dojo/UnitPage.tsx';
 import { FudeSet } from './fude/FudeSet.tsx';
@@ -43,6 +53,20 @@ function Screen({ path }: { path: string }) {
       if (seg[1] === 'g' && seg[2]) return <GroupPage id={seg[2]} />;
       return <FudeHome />;
     case 'dojo':
+      if (seg[1] === 'reto') return <ChallengePage />;
+      if (seg[1] === 'jlpt') {
+        if (seg[2] === 'diagnostic') return <Diagnostic />;
+        const lv = JLPT_LEVELS.find((l) => l === seg[2]) as Level | undefined;
+        if (lv === 'N5' && seg[3] === 'mock') return <MockExam />;
+        if (lv) return <JlptLevel level={lv} />;
+        return <JlptHome />;
+      }
+      if (seg[1] === 'ia') {
+        const kind = UNIT_ORDER.find((k) => k === seg[5]);
+        if (seg[2] && seg[3] === 'play' && kind) return <AiUnitPage id={seg[2]} si={Number(seg[4]) || 0} kind={kind} />;
+        if (seg[2]) return <AiLessonPage id={seg[2]} />;
+        return <AiHome />;
+      }
       if (seg[1] && seg[2]) return <UnitPage theme={seg[1]} lesson={seg[2]} kind={(seg[3] ?? 'vocab') as UnitKind} />;
       if (seg[1]) return <ThemePage id={seg[1]} />;
       return <DojoHome />;
@@ -93,7 +117,10 @@ function Booting() {
 }
 
 /** Pantallas a pantalla completa (sin barra de pestañas). */
-const immersive = (p: string) => /^\/(review|exam)|^\/dojo\/[^/]+\/[^/]+/.test(p);
+const immersive = (p: string) =>
+  /^\/(review|exam)|^\/dojo\/(T\d\d|N[1-5])\/[^/]+|^\/dojo\/jlpt\/(N[1-5]\/mock|diagnostic)|^\/dojo\/ia\/[^/]+\/play/.test(
+    p,
+  );
 
 export function App() {
   const path = route.value;

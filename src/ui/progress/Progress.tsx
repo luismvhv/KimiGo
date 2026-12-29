@@ -114,14 +114,17 @@ export function Progress() {
 
       <h2>{t('progress.stamps')}</h2>
       <div class="stamps">
-        {idx.map((th) => (
-          <div key={th.id} class="center">
-            <div class={`stamp ${stamped.has(th.id) ? 'on' : ''}`} title={g(th.title)}>
-              {th.station.ja}
-            </div>
-            <div class="small muted">{g(th.station.name)}</div>
-          </div>
-        ))}
+        {idx.map(
+          (th) =>
+            th.station && (
+              <div key={th.id} class="center">
+                <div class={`stamp ${stamped.has(th.id) ? 'on' : ''}`} title={g(th.title)}>
+                  {th.station.ja}
+                </div>
+                <div class="small muted">{g(th.station.name)}</div>
+              </div>
+            ),
+        )}
       </div>
 
       <h2>{t('progress.forecast')}</h2>

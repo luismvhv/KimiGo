@@ -44,8 +44,8 @@ export function ThemePage({ id }: { id: string }) {
 
   return (
     <div class="stack">
-      <button class="btn ghost small" onClick={() => go('/dojo')}>
-        ← {t('nav.dojo')}
+      <button class="btn ghost small" onClick={() => go(th.track === 'jlpt' ? '/dojo/jlpt' : '/dojo/reto')}>
+        ← {th.track === 'jlpt' ? t('jlpt.title') : t('mode.challenge.title')}
       </button>
       <div class="card">
         <div class="row">
@@ -53,7 +53,13 @@ export function ThemePage({ id }: { id: string }) {
           <div style={{ flex: 1 }}>
             <h1 style={{ margin: 0 }}>{g(th.title)}</h1>
             <div class="muted">
-              <span class="ja">{th.ja}</span> · <span class="ja">{th.station.ja}</span> {g(th.station.name)}
+              <span class="ja">{th.ja}</span>
+              {th.station && (
+                <>
+                  {' '}
+                  · <span class="ja">{th.station.ja}</span> {g(th.station.name)}
+                </>
+              )}
             </div>
           </div>
         </div>

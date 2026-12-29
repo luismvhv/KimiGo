@@ -4,6 +4,7 @@ import { dueQueue } from '../../core/srs/index.ts';
 import { exerciseForCard, type Exercise } from '../../core/exercises/index.ts';
 import { loadAllKanji, loadContentPool, loadKana } from '../../app/data.ts';
 import { recordOutcome } from '../../app/learn.ts';
+import { aiPool } from '../../app/ai.ts';
 import { cards, refresh } from '../../app/store.ts';
 import { db } from '../../db/index.ts';
 import { asr } from '../../engines/asr/index.ts';
@@ -17,12 +18,15 @@ export function ReviewSession({ limit = 60 }: { limit?: number }) {
   const [done, setDone] = useState(false);
   useEffect(() => {
     (async () => {
-      const [kana, kanji, pool, rows] = await Promise.all([
+      const [kana, kanji, content, ai, rows] = await Promise.all([
         loadKana(),
         loadAllKanji(),
         loadContentPool(),
+        aiPool(),
         db.cards.toArray(),
       ]);
+      // lo aprendido en lecciones a medida (IA) también se repasa
+      const pool = { ...content, words: [...content.words, ...ai.words], phrases: [...content.phrases, ...ai.phrases] };
       const ctx = {
         kana: new Map(kana.map((k) => [k.id, k])),
         kanji: new Map(kanji.map((k) => [k.id, k])),

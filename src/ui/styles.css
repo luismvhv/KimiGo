@@ -1435,3 +1435,461 @@ a.kpi:hover {
 .bad-text {
   color: var(--bad);
 }
+
+/* ── Dōjō: modos (KG-09) ─────────────────────────────────────────────────── */
+.modes {
+  gap: 12px;
+}
+.mode-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+}
+.mode-card.main {
+  border-color: var(--yolk);
+  box-shadow: 0 0 0 3px var(--yolk-soft);
+}
+.mode-card > .btn {
+  align-self: flex-start;
+}
+.mode-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+.mode-link .s,
+.mode-link .status {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.mode-link .status {
+  margin-top: 4px;
+  color: var(--yolk-ink);
+  font-weight: 500;
+}
+.mode-ico {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  background: var(--yolk-soft);
+}
+.goal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+.goal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.goal .e {
+  font-size: 1.4rem;
+}
+.goal small {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.goal.on {
+  border-color: var(--yolk);
+  background: var(--yolk-soft);
+}
+.opt-chip {
+  padding: 8px 14px;
+  border-radius: 99px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.opt-chip.on {
+  border-color: var(--yolk);
+  background: var(--yolk-soft);
+  color: var(--yolk-ink);
+  font-weight: 600;
+}
+.verdict {
+  border-left: 5px solid var(--ok);
+}
+.verdict.demanding {
+  border-left-color: var(--yolk);
+}
+.verdict.tooAmbitious {
+  border-left-color: var(--bad);
+}
+.verdict-line.tooAmbitious {
+  color: var(--bad);
+}
+.pill.bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+/* ── Exámenes oficiales (KG-09) ─────────────────────────────────────────── */
+.diag-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.level.soon {
+  opacity: 0.75;
+}
+.lv-badge {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  background: var(--washi-2);
+  color: var(--muted);
+}
+.other-exam summary {
+  cursor: pointer;
+}
+.route-step {
+  align-items: flex-start;
+}
+.route-step .s {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 2px;
+}
+.route-step .dot {
+  font-family: var(--font-ui);
+  font-weight: 700;
+}
+.kanji-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 1.25rem;
+}
+.kanji-chips a {
+  color: var(--text);
+  text-decoration: none;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: var(--washi-2);
+}
+table.fmt {
+  width: 100%;
+  border-collapse: collapse;
+}
+table.fmt td {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+}
+table.fmt td.num {
+  text-align: right;
+  white-space: nowrap;
+  padding-left: 12px;
+}
+.card.ok {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+.jtext.block {
+  display: block;
+  white-space: pre-line;
+  line-height: 2;
+}
+.jtext u {
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.jtext rt {
+  font-size: 0.55em;
+}
+.slot {
+  display: inline-block;
+  min-width: 3.2em;
+  height: 1.3em;
+  margin: 0 3px;
+  vertical-align: middle;
+  border-bottom: 2px solid var(--sumi-3);
+}
+.slot.star {
+  text-align: center;
+  color: var(--yolk-ink);
+  font-size: 0.85em;
+}
+.mock-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.timer {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--washi-2);
+}
+.timer.warn {
+  background: var(--yolk-soft);
+  color: var(--yolk-ink);
+}
+.timer.bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+.instr {
+  background: var(--washi-2);
+  box-shadow: none;
+}
+.passage {
+  max-height: 46vh;
+  overflow: auto;
+  font-size: 1.05rem;
+}
+.scene {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.scene-emoji {
+  font-size: 2rem;
+}
+.audio-row {
+  align-items: center;
+  gap: 10px;
+}
+.mock-q {
+  font-size: 1.2rem;
+}
+.big-q {
+  font-size: 1.8rem;
+  text-align: center;
+  padding: 10px 0;
+}
+.mock-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mock-opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  text-align: left;
+  border-radius: var(--radius);
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.05rem;
+  cursor: pointer;
+}
+.mock-opt .n {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+  border: 1.5px solid var(--line);
+}
+.mock-opt.on {
+  border-color: var(--yolk);
+  background: var(--yolk-soft);
+}
+.mock-opt.on .n {
+  background: var(--yolk);
+  border-color: var(--yolk);
+  color: var(--sumi);
+}
+.mock-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mock-grid button {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1.5px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.mock-grid button.done {
+  background: var(--washi-2);
+  color: var(--text);
+}
+.mock-grid button.cur {
+  border-color: var(--yolk);
+  box-shadow: 0 0 0 2px var(--yolk-soft);
+}
+.review-q summary {
+  cursor: pointer;
+  list-style: none;
+}
+.review-q details {
+  margin-top: 6px;
+}
+
+/* KG-09 · lecciones a medida (IA) */
+.ai-topic {
+  width: 100%;
+  resize: vertical;
+  min-height: 4.5rem;
+}
+.ai-pending {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius);
+  background: var(--yolk-soft);
+}
+.spinner {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 50%;
+  border: 3px solid var(--line);
+  border-top-color: var(--yolk);
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 3s;
+  }
+}
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ai-item {
+  text-decoration: none;
+  color: inherit;
+  flex-wrap: nowrap;
+}
+.dlg {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.dlg-line {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: var(--washi-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  padding: 0.55rem 0.75rem;
+  cursor: pointer;
+}
+.dlg-line[data-sp='B'] {
+  background: var(--surface);
+  border-color: var(--line);
+  margin-left: 1.2rem;
+  width: calc(100% - 1.2rem);
+}
+.dlg-line.on {
+  border-color: var(--yolk);
+  box-shadow: 0 0 0 2px var(--yolk-soft);
+}
+.dlg-sp {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--wood);
+  color: var(--sumi);
+}
+.dlg-line[data-sp='B'] .dlg-sp {
+  background: var(--yolk);
+}
+.dlg-b {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.15rem;
+  line-height: 1.9;
+}
+.dlg-g {
+  display: block;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.ai-words {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.5rem;
+}
+.ai-word {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.55rem 0.7rem;
+  cursor: pointer;
+}
+.ai-word:hover,
+.dlg-line:hover {
+  border-color: var(--wood);
+}
+
+.uline {
+  display: inline-block;
+  width: 2.6em;
+  height: 1em;
+  margin: 0 0.15em;
+  border-bottom: 2px solid currentColor;
+  vertical-align: baseline;
+}
