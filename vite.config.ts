@@ -45,8 +45,6 @@ export default defineConfig({
           'data/kanji/*.json',
         ],
         globIgnores: ['vendor/**'],
-        // versiones anteriores publicadas aparte para comparar (p. ej. /v060/): no las sirve esta app
-        navigateFallbackDenylist: [/\/v\d{3}\//],
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         runtimeCaching: [
           {
