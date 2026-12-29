@@ -3,6 +3,7 @@ import { exportBackup, importBackup, persist, wipe } from '../../db/index.ts';
 import { boot, profile, saveProfile } from '../../app/store.ts';
 import { t } from '../../i18n/index.ts';
 import { Account } from './Account.tsx';
+import { TtsSettings } from '../shared/TtsHelp.tsx';
 import { canInstall, showInstall } from '../../app/install.ts';
 import { toast } from '../shared/Toast.tsx';
 import type { Mode } from '../../core/pace/index.ts';
@@ -103,6 +104,8 @@ export function Settings() {
           </span>
         </label>
       </div>
+
+      <TtsSettings />
 
       <div class="card">
         <h3 style={{ marginTop: 0 }}>{t('settings.backup')}</h3>

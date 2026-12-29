@@ -1,10 +1,10 @@
 /** Una lección a medida: ruta de unidades cortas, diálogo para escuchar, vocabulario, frases y consejos. */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { aiSections, type AiLesson } from '../../core/ai/lesson.ts';
+import { aiSections, missingRomaji, type AiLesson } from '../../core/ai/lesson.ts';
 import { graphsOf, roadmap, UNIT_ICON } from '../../core/units/index.ts';
 import { stripRuby } from '../../core/jp/kana.ts';
 import type { AiLessonRow } from '../../db/index.ts';
-import { aiLesson } from '../../app/ai.ts';
+import { aiLesson, ensureAiRomaji } from '../../app/ai.ts';
 import { asr } from '../../engines/asr/index.ts';
 import { speak, stopSpeaking, ttsAvailable } from '../../engines/tts/index.ts';
 import { g, t, type Key } from '../../i18n/index.ts';
@@ -12,12 +12,14 @@ import { go } from '../shared/router.ts';
 import { Ruby, WordRuby } from '../shared/Ruby.tsx';
 import { GraphBadge } from '../shared/GraphBadge.tsx';
 import { Yolk } from '../shared/Yolk.tsx';
+import { TtsHint } from '../shared/TtsHelp.tsx';
 
 const PITCH = { A: 0.8, B: 1.3 } as const;
 
 function Dialogue({ l }: { l: AiLesson }) {
   const [playing, setPlaying] = useState<number | undefined>();
   const [gloss, setGloss] = useState(false);
+  const [tried, setTried] = useState(false);
   const run = useRef(0);
   useEffect(() => () => stopSpeaking(), []);
   if (!l.dialogue.length) return null;
@@ -29,6 +31,7 @@ function Dialogue({ l }: { l: AiLesson }) {
   };
   const playFrom = async (start: number) => {
     stop();
+    setTried(true);
     const me = ++run.current;
     for (let i = start; i < l.dialogue.length; i++) {
       if (me !== run.current) return;
@@ -41,6 +44,7 @@ function Dialogue({ l }: { l: AiLesson }) {
   };
   const one = async (i: number) => {
     stop();
+    setTried(true);
     const me = ++run.current;
     setPlaying(i);
     await speak(stripRuby(l.dialogue[i]!.ja), 0.85, PITCH[l.dialogue[i]!.speaker]);
@@ -78,7 +82,7 @@ function Dialogue({ l }: { l: AiLesson }) {
               {d.speaker}
             </span>
             <span class="dlg-b">
-              <Ruby text={d.ja} />
+              <Ruby text={d.ja} romaji={d.romaji} />
               {gloss && <span class="small muted dlg-g">{g(d.gloss)}</span>}
             </span>
           </button>
@@ -87,6 +91,7 @@ function Dialogue({ l }: { l: AiLesson }) {
       <p class="small muted" style={{ margin: 0 }}>
         {t('ai.dialogue.hint')}
       </p>
+      {tried && <TtsHint />}
     </div>
   );
 }
@@ -94,7 +99,18 @@ function Dialogue({ l }: { l: AiLesson }) {
 export function AiLessonPage({ id }: { id: string }) {
   const [data, setData] = useState<{ row: AiLessonRow; lesson: AiLesson } | null | undefined>();
   const [open, setOpen] = useState<string | undefined>();
-  useEffect(() => void aiLesson(id).then((x) => setData(x ?? null)), [id]);
+  useEffect(() => {
+    let alive = true;
+    void aiLesson(id).then((x) => {
+      if (!alive) return;
+      setData(x ?? null);
+      // lecciones creadas antes de KG-11: se completa el rōmaji en segundo plano y se guarda
+      if (x && missingRomaji(x.lesson)) void ensureAiRomaji(id).then((y) => alive && y && setData(y));
+    });
+    return () => {
+      alive = false;
+    };
+  }, [id]);
   if (data === undefined) return <p class="muted">{t('common.loading')}</p>;
   if (data === null)
     return (
@@ -203,7 +219,7 @@ export function AiLessonPage({ id }: { id: string }) {
             <button key={w.id} class="ai-word" onClick={() => void speak(w.kana, 0.9)}>
               <span aria-hidden="true">{w.emoji ?? '・'}</span>
               <span style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
-                <WordRuby surface={w.surface} kana={w.kana} />
+                <WordRuby surface={w.surface} kana={w.kana} romaji={w.romaji} />
                 <span class="small muted" style={{ display: 'block' }}>
                   {g(w.gloss)}
                 </span>
@@ -219,7 +235,7 @@ export function AiLessonPage({ id }: { id: string }) {
         {l.phrases.map((p) => (
           <button key={p.id} class="ai-word" onClick={() => void speak(stripRuby(p.ja), 0.85)}>
             <span style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
-              <Ruby text={p.ja} />
+              <Ruby text={p.ja} romaji={p.romaji} />
               <span class="small muted" style={{ display: 'block' }}>
                 {g(p.gloss)}
               </span>
