@@ -23,7 +23,7 @@ jobs:
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
       # Temporal: la 0.6.0 en /v060/ para comparar el audio en el móvil (datos aparte y sin nube)
-      - run: bash scripts/build-legacy.sh 2996328 v060
+      - run: bash scripts/build-legacy.sh 299632877eb9aa78e3ad8d6471847faec6a292d0 v060
         env:
           BASE_PATH: /${{ github.event.repository.name }}/v060/
       - uses: actions/upload-pages-artifact@v3

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Compila una versión anterior de KimiGo en dist/<carpeta> para compararla con la actual en el
-# mismo dominio (temporal: prueba del audio en el móvil, KG-11). Uso: scripts/build-legacy.sh <commit> <carpeta>
+# mismo dominio (temporal: prueba del audio en el móvil, KG-11). Uso: scripts/build-legacy.sh <commit completo> <carpeta>
 # Aislamiento: base de datos propia ('kimigo-<carpeta>') y nube desactivada, para que no lea ni
 # sobrescriba el progreso de la versión actual ni el de la cuenta.
 set -euo pipefail
