@@ -29,6 +29,7 @@ import { loadParticles } from '../../app/data.ts';
 import { Ruby, WordRuby } from '../shared/Ruby.tsx';
 import { Speaker } from '../shared/Speaker.tsx';
 import { TracePad } from '../fude/TracePad.tsx';
+import { ReviewCtx, useReview, type Reviewed } from '../shared/review.ts';
 
 export interface ExResult {
   correct: boolean;
@@ -37,6 +38,9 @@ export interface ExResult {
   ms: number;
   score: number;
   detail?: unknown;
+  /** lo que respondió (para revisarlo después en solo lectura, KG-10) */
+  given?: Given;
+  why?: Explanation;
 }
 
 type Fin = (r: Omit<ExResult, 'ms' | 'hints'> & { given?: Given }) => void;
@@ -63,7 +67,12 @@ function Choice({
   off: number[];
   ja?: boolean;
 }) {
-  const [picked, setPicked] = useState<number | undefined>();
+  const rv = useReview();
+  const [picked, setPicked] = useState<number | undefined>(() => {
+    if (!rv) return undefined;
+    const i = typeof rv.given === 'number' ? rv.given : options.indexOf(rv.given);
+    return i >= 0 ? i : undefined;
+  });
   return (
     <div class="options">
       {options.map((o, i) => (
@@ -71,7 +80,7 @@ function Choice({
           type="button"
           key={i}
           class={`option ${ja ? 'ja' : ''}`}
-          disabled={picked !== undefined}
+          disabled={picked !== undefined || !!rv}
           data-state={
             picked === undefined
               ? off.includes(i)
@@ -97,11 +106,21 @@ function Choice({
 
 const glossR = (o: unknown) => g(o as Gloss);
 
-function KanaInput({ onSubmit, placeholder }: { onSubmit: (v: string) => void; placeholder?: string }) {
+function KanaInput({
+  onSubmit,
+  placeholder,
+  value,
+}: {
+  onSubmit: (v: string) => void;
+  placeholder?: string;
+  /** revisión (KG-10): lo que escribió, sin poder cambiarlo */
+  value?: string;
+}) {
   const ref = useRef<HTMLInputElement>(null);
+  const readOnly = value !== undefined;
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || readOnly) return;
     wanakana.bind(el, { IMEMode: true });
     el.focus();
     return () => wanakana.unbind(el);
@@ -122,10 +141,14 @@ function KanaInput({ onSubmit, placeholder }: { onSubmit: (v: string) => void; p
         spellcheck={false}
         placeholder={placeholder}
         aria-label={placeholder}
+        value={value}
+        readOnly={readOnly}
       />
-      <button class="btn block" style={{ marginTop: 12 }}>
-        {t('common.check')}
-      </button>
+      {!readOnly && (
+        <button class="btn block" style={{ marginTop: 12 }}>
+          {t('common.check')}
+        </button>
+      )}
     </form>
   );
 }
@@ -277,6 +300,41 @@ function SpeakEx({
   );
 }
 
+/** Fichas que eligió (texto) → posiciones en la bandeja, para volver a pintarlas al revisar. */
+function tileIndices(tiles: readonly string[], given: unknown): number[] {
+  if (!Array.isArray(given)) return [];
+  const used = new Set<number>();
+  const out: number[] = [];
+  for (const g of given) {
+    const i = tiles.findIndex((tl, k) => tl === g && !used.has(k));
+    if (i < 0) continue;
+    used.add(i);
+    out.push(i);
+  }
+  return out;
+}
+
+/** Revisión de un ejercicio de habla: la frase y lo que se oyó, sin micrófono. */
+function SpeakReview({ ex, detail }: { ex: Extract<Exercise, { type: 'S1' | 'S2' }>; detail: unknown }) {
+  const d = detail as { heard?: string[]; diff?: DiffOp[] } | undefined;
+  return (
+    <div class="stack">
+      <div class="big-ja">
+        <Ruby text={ex.ja} romaji={ex.romaji} />
+      </div>
+      <Speaker text={ex.say} />
+      {d?.heard && (
+        <div class="feedback mid">
+          <div class="small muted">
+            {t('speak.heard')}: <span class="ja">{d.heard[0] || '—'}</span>
+          </div>
+          {d.diff && <Diff diff={d.diff} />}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ExerciseBody({
   ex,
   onFinish,
@@ -288,8 +346,9 @@ function ExerciseBody({
   hint?: Hint;
   exam?: boolean;
 }) {
-  const [typed, setTyped] = useState<{ ok: boolean } | undefined>();
-  const [built, setBuilt] = useState<number[]>([]);
+  const rv = useReview();
+  const [typed, setTyped] = useState<{ ok: boolean } | undefined>(rv ? { ok: rv.correct } : undefined);
+  const [built, setBuilt] = useState<number[]>(() => (rv && ex.type === 'W1' ? tileIndices(ex.tiles, rv.given) : []));
   const wheels = profile.value?.romajiTrainingWheels ?? true;
   const off = hint?.kind === 'eliminate' ? hint.indices : [];
 
@@ -320,13 +379,15 @@ function ExerciseBody({
           <div style={{ fontSize: '1.15rem' }}>{g(it.gloss)}</div>
           {isP && it.note && <p class="feedback mid small">{g(it.note)}</p>}
           <Speaker text={it.kana} auto />
-          <button
-            class="btn block"
-            style={{ marginTop: 18 }}
-            onClick={() => onFinish({ correct: true, attempts: 1, score: 1 })}
-          >
-            {t('common.continue')}
-          </button>
+          {!rv && (
+            <button
+              class="btn block"
+              style={{ marginTop: 18 }}
+              onClick={() => onFinish({ correct: true, attempts: 1, score: 1 })}
+            >
+              {t('common.continue')}
+            </button>
+          )}
         </div>
       );
     }
@@ -497,7 +558,11 @@ function ExerciseBody({
         <>
           {ex.type === 'W2' ? <div style={{ fontSize: '1.2rem' }}>{g(ex.gloss)}</div> : <Speaker text={ex.say} auto />}
           <p class="small muted">{t('ex.W2.help')}</p>
-          <KanaInput onSubmit={submit} placeholder={ex.type === 'W2' ? 'ひらがな' : '…'} />
+          <KanaInput
+            onSubmit={submit}
+            placeholder={ex.type === 'W2' ? 'ひらがな' : '…'}
+            value={rv ? String(rv.given ?? '') : undefined}
+          />
         </>
       );
     }
@@ -521,22 +586,44 @@ function ExerciseBody({
             }}
           >
             <div class="row">
-              <input name="n" class="input" inputMode="numeric" autoFocus style={{ flex: 1 }} aria-label={t('ex.L5')} />
+              <input
+                name="n"
+                class="input"
+                inputMode="numeric"
+                autoFocus={!rv}
+                readOnly={!!rv}
+                value={rv ? String(rv.given ?? '') : undefined}
+                style={{ flex: 1 }}
+                aria-label={t('ex.L5')}
+              />
               <span class="ja" style={{ fontSize: '1.4rem' }}>
                 円
               </span>
             </div>
-            <button class="btn block" style={{ marginTop: 12 }}>
-              {t('common.check')}
-            </button>
+            {!typed && (
+              <button class="btn block" style={{ marginTop: 12 }}>
+                {t('common.check')}
+              </button>
+            )}
           </form>
           {typed && <p class={`feedback ${typed.ok ? 'ok' : 'bad'} ja`}>{formatYen(ex.answer)}</p>}
         </>
       );
     case 'S1':
     case 'S2':
-      return <SpeakEx ex={ex} onFinish={onFinish} hinted={hint?.kind === 'text'} />;
+      return rv ? (
+        <SpeakReview ex={ex} detail={rv.detail} />
+      ) : (
+        <SpeakEx ex={ex} onFinish={onFinish} hinted={hint?.kind === 'text'} />
+      );
     case 'TRACE':
+      if (rv)
+        return (
+          <div class="center stack">
+            <div class="huge">{ex.char}</div>
+            <Speaker text={ex.char} slow={false} />
+          </div>
+        );
       return (
         <>
           <div class="center" style={{ fontSize: '1.2rem', marginBottom: 8 }}>
@@ -597,29 +684,37 @@ export function ExerciseView({
   ex,
   onDone,
   exam = false,
+  review,
 }: {
   ex: Exercise;
   onDone: (r: ExResult) => void;
   /** examen: sin pistas */
   exam?: boolean;
+  /** paso ya respondido que se revisa en solo lectura (KG-10) */
+  review?: ExResult;
 }) {
   const t0 = useRef(performance.now());
-  const [result, setResult] = useState<(ExResult & { why?: Explanation }) | undefined>();
+  const [result, setResult] = useState<ExResult | undefined>(review);
   const [hint, setHint] = useState<Hint | undefined>();
   useEffect(() => {
     t0.current = performance.now();
-    setResult(undefined);
+    setResult(review);
     setHint(undefined);
   }, [ex]);
   const available =
-    exam || ex.type === 'present' || ex.type === 'TRACE' ? undefined : hintFor(ex, Math.round(t0.current));
+    review || exam || ex.type === 'present' || ex.type === 'TRACE' ? undefined : hintFor(ex, Math.round(t0.current));
+  const reviewed: Reviewed | undefined = review && {
+    correct: review.correct,
+    given: review.given,
+    detail: review.detail,
+  };
 
   const finish: Fin = ({ given, ...r }) => {
     const hints = ex.type === 'TRACE' ? (((r.detail as { hints?: number })?.hints ?? 0) as number) : hint ? 1 : 0;
     const full = { ...r, hints, ms: Math.round(performance.now() - t0.current) };
     if (ex.type === 'present') return onDone(full);
     const why = r.correct ? undefined : explain(ex, given ?? '', { particles: particles.value, native: lang.value });
-    setResult({ ...full, why });
+    setResult({ ...full, why, given });
   };
 
   const useHint = () => {
@@ -634,7 +729,9 @@ export function ExerciseView({
   return (
     <div class="stack" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
       {ex.type !== 'present' && <div class="prompt">{t(`ex.${ex.type}` as Key)}</div>}
-      <ExerciseBody ex={ex} onFinish={finish} hint={hint} exam={exam} />
+      <ReviewCtx.Provider value={reviewed}>
+        <ExerciseBody ex={ex} onFinish={finish} hint={hint} exam={exam} />
+      </ReviewCtx.Provider>
       {available && !result && (
         <div class="hint-row">
           {!hint ? (
@@ -655,15 +752,17 @@ export function ExerciseView({
         </div>
       )}
       {result?.why && <Why e={result.why} />}
-      {result && (
+      {result && ex.type !== 'present' && (
         <div class="footer-actions">
           <div class={`feedback ${result.correct ? 'ok' : 'bad'}`} style={{ flex: 2, margin: 0 }} role="status">
             {result.correct ? t('common.correct') : t('common.wrong')}
             {result.hints > 0 && <span class="small muted"> · {t('common.hintUsed')}</span>}
           </div>
-          <button class="btn yolk" autoFocus onClick={() => onDone(result)}>
-            {t('common.continue')}
-          </button>
+          {!review && (
+            <button class="btn yolk" autoFocus onClick={() => onDone(result)}>
+              {t('common.continue')}
+            </button>
+          )}
         </div>
       )}
     </div>

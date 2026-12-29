@@ -593,3 +593,65 @@ test('Dōjō · Tema a medida (IA): pide iniciar sesión y una lección guardada
   await playUnit(page);
   await expect(page.getByText(/¡Unidad superada!|Casi/)).toBeVisible();
 });
+
+test('KG-10: volver a un paso ya respondido en solo lectura, sin cambiar la nota', async ({ page }) => {
+  await page.goto('/#/dojo/T02/L.T02.1/vocab');
+  await page.locator('.player').waitFor();
+  const back = page.getByRole('button', { name: 'Paso anterior' });
+  await expect(back).toBeDisabled();
+  const step = page.locator('.player-step:not(.review-step):not([hidden])');
+  // avanza hasta responder la primera pregunta de elegir
+  let chosen: string | undefined;
+  for (let k = 0; k < 30 && !chosen; k++) {
+    const option = step.locator('button.option:enabled').first();
+    if (await option.isVisible()) {
+      chosen = (await option.innerText()).trim();
+      await option.click();
+      break;
+    }
+    const cont = step.getByRole('button', { name: 'Continuar' });
+    if (await cont.isVisible()) {
+      // el botón sigue visible un instante mientras se guarda el paso
+      await cont.click({ timeout: 2000 }).catch(() => {});
+      continue;
+    }
+    if (await step.locator('.tiles button.tile:not(.used)').first().isVisible()) {
+      while (await step.locator('.tiles button.tile:not(.used)').count())
+        await step.locator('.tiles button.tile:not(.used)').first().click();
+      await step
+        .getByRole('button', { name: 'Comprobar' })
+        .click({ timeout: 2000 })
+        .catch(() => {});
+      continue;
+    }
+    const input = step.locator('input.input');
+    if (await input.isVisible()) {
+      await input.fill('a');
+      await step
+        .getByRole('button', { name: 'Comprobar' })
+        .click({ timeout: 2000 })
+        .catch(() => {});
+    }
+  }
+  expect(chosen).toBeTruthy();
+  const verdict = (await step.locator('.footer-actions .feedback').innerText()).trim();
+  const answeredAt = await page.locator('.player .top .small').innerText();
+  await step.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.locator('.player .top .small')).not.toHaveText(answeredAt);
+  const counter = await page.locator('.player .top .small').innerText();
+  // atrás: la pregunta tal como quedó, sin poder cambiarla ni continuar
+  await back.click();
+  await expect(page.locator('.review-bar')).toContainText('solo lectura');
+  await expect(page.locator('.player .top .small')).toHaveText(answeredAt);
+  const review = page.locator('.review-step');
+  await expect(review.locator('button.option:enabled')).toHaveCount(0);
+  await expect(review.locator('button.option[data-state="right"]')).toHaveCount(1);
+  await expect(review.locator('.footer-actions .feedback')).toHaveText(verdict);
+  await expect(review.getByRole('button', { name: 'Continuar' })).toHaveCount(0);
+  await expect(review.getByRole('button', { name: /Pista/ })).toHaveCount(0);
+  if (verdict.startsWith('No')) await expect(review.locator('button.option[data-state="wrong"]')).toHaveText(chosen!);
+  // vuelta al paso actual, en el mismo punto
+  await page.getByRole('button', { name: /Volver al paso actual/ }).click();
+  await expect(page.locator('.review-bar')).toHaveCount(0);
+  await expect(page.locator('.player .top .small')).toHaveText(counter);
+});
