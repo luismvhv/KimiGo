@@ -22,6 +22,10 @@ jobs:
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
+      # Temporal: la 0.6.0 en /v060/ para comparar el audio en el móvil (datos aparte y sin nube)
+      - run: bash scripts/build-legacy.sh 2996328 v060
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/v060/
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
   deploy:
