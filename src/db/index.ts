@@ -2,6 +2,18 @@
  * Estado persistente local-first (PLAN §6.1) con Dexie sobre IndexedDB, y copias JSON.
  */
 import type { ExamRecord, ExamSection } from '../core/exams/sections.ts';
+import type { GoalId } from '../core/challenge/index.ts';
+import type { JlptLevel, Placement } from '../core/jlpt/index.ts';
+
+/** Mejor y último simulacro de un nivel */
+export interface MockRecord {
+  best: number;
+  last: number;
+  at: number;
+  passedAt?: number;
+}
+
+export type DojoMode = 'challenge' | 'exams' | 'ai';
 import Dexie, { type EntityTable } from 'dexie';
 import type { CardRow } from '../core/srs/index.ts';
 import type { Gloss, Grade, Lang, Skill, Star } from '../core/content/schema.ts';
@@ -63,6 +75,16 @@ export interface Profile {
   kanaExamLastFail?: number;
   /** exámenes por sección de Fude (KG-08) */
   exams?: Partial<Record<ExamSection, ExamRecord>>;
+  /** reto personal del Dōjō (KG-09): meta elegida; fecha y minutos van en targetDate y dailyMinutes */
+  challenge?: { goal: GoalId; custom?: string; createdAt: number };
+  /** exámenes oficiales (KG-09): prueba de nivel y simulacros */
+  jlpt?: {
+    placement?: Placement;
+    placedAt?: number;
+    mocks?: Partial<Record<JlptLevel, MockRecord>>;
+  };
+  /** modo principal del Dōjō (KG-09): el que se propone en «Continuar» */
+  dojoMode?: DojoMode;
   studyDaysPerWeek: number;
   placementDone: boolean;
   /** protector de racha disponible esta semana */
@@ -85,6 +107,18 @@ export interface GroupProgress {
   updated: number;
 }
 
+/** Lección a medida generada con IA (KG-09): el contenido validado y su progreso. */
+export interface AiLessonRow {
+  id: string;
+  topic: string;
+  createdAt: number;
+  /** contenido (AiLesson validado con zod) */
+  lesson: unknown;
+  /** unidades superadas */
+  done?: string[];
+  updated: number;
+}
+
 export interface Mnemonic {
   itemId: string;
   text: Gloss | string;
@@ -99,6 +133,7 @@ export class KimiGoDB extends Dexie {
   days!: EntityTable<DayLog, 'date'>;
   mnemonics!: EntityTable<Mnemonic, 'itemId'>;
   groups!: EntityTable<GroupProgress, 'id'>;
+  ai!: EntityTable<AiLessonRow, 'id'>;
 
   constructor(name = 'kimigo') {
     super(name);
@@ -113,6 +148,8 @@ export class KimiGoDB extends Dexie {
     });
     // v2: progreso de los grupos de Fude
     this.version(2).stores({ groups: 'id' });
+    // v3: lecciones a medida generadas con IA (KG-09)
+    this.version(3).stores({ ai: 'id, createdAt' });
     // Si otra pestaña con una versión más nueva necesita actualizar la base de datos, esta la suelta
     // y se recarga (si no, la otra se quedaría esperando para siempre: pantalla «Cargando…»).
     this.on('versionchange', () => {

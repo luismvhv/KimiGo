@@ -12,6 +12,7 @@ export const SYNC_TABLES = [
   'days',
   'mnemonics',
   'groups',
+  'ai',
 ] as const;
 export type SyncTable = (typeof SYNC_TABLES)[number];
 
@@ -73,11 +74,47 @@ export function mergeRecord(tbl: SyncTable, local: Rec | undefined, remote: Rec)
     case 'profile': {
       const win = num(remote.updatedAt) > num(local.updatedAt) ? remote : local;
       // logros que no se pierden aunque gane la otra versión
+      // exámenes por sección: un aprobado no se pierde aunque la otra versión sea más nueva
+      const le = (local.exams as Record<string, Rec>) ?? {};
+      const re = (remote.exams as Record<string, Rec>) ?? {};
+      const exams: Record<string, Rec> = { ...le, ...re };
+      for (const k of Object.keys(exams)) {
+        const a = le[k];
+        const b = re[k];
+        if (a && b)
+          exams[k] =
+            num(a.passedAt) && !num(b.passedAt) ? a : num(b.passedAt) && !num(a.passedAt) ? b : win === local ? a : b;
+      }
+      // simulacros oficiales: la mejor nota y el aprobado tampoco se pierden
+      const lj = (local.jlpt as Rec) ?? {};
+      const rj = (remote.jlpt as Rec) ?? {};
+      const lm = (lj.mocks as Record<string, Rec>) ?? {};
+      const rm = (rj.mocks as Record<string, Rec>) ?? {};
+      const mocks: Record<string, Rec> = {};
+      for (const k of new Set([...Object.keys(lm), ...Object.keys(rm)])) {
+        const a = lm[k] ?? {};
+        const b = rm[k] ?? {};
+        const newer = num(b.at) > num(a.at) ? b : a;
+        const passed = [num(a.passedAt), num(b.passedAt)].filter(Boolean);
+        mocks[k] = {
+          ...newer,
+          best: Math.max(num(a.best), num(b.best)),
+          ...(passed.length ? { passedAt: Math.min(...passed) } : {}),
+        };
+      }
+      const jlpt = { ...(win === local ? lj : rj), ...(Object.keys(mocks).length ? { mocks } : {}) };
       return {
         ...win,
         kanaExamPassed: !!(local.kanaExamPassed || remote.kanaExamPassed),
         placementDone: !!(local.placementDone || remote.placementDone),
+        ...(Object.keys(exams).length ? { exams } : {}),
+        ...(Object.keys(jlpt).length ? { jlpt } : {}),
       };
+    }
+    case 'ai': {
+      const win = num(remote.updated) > num(local.updated) ? remote : local;
+      const done = [...new Set([...((local.done as string[]) ?? []), ...((remote.done as string[]) ?? [])])];
+      return { ...win, done };
     }
     case 'days':
       return {
@@ -102,6 +139,7 @@ export function keyOf(tbl: SyncTable, rec: Rec): string {
     case 'cards':
     case 'profile':
     case 'groups':
+    case 'ai':
       return String(rec.id);
     case 'themes':
       return String(rec.theme);
