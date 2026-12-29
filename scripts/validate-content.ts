@@ -13,7 +13,8 @@ import { createRequire } from 'node:module';
 import YAML from 'yaml';
 import kuromoji from 'kuromoji';
 import { CONTENT, OUT } from './lib/paths.ts';
-import { StarFile, ThemeMeta, KanaItem, KanjiItem } from '../src/core/content/schema.ts';
+import { StarFile, ThemeMeta, KanaItem, KanjiItem, MockFile, DiagQuestion } from '../src/core/content/schema.ts';
+import { mockShapeErrors } from '../src/core/jlpt/index.ts';
 import { rubyReading, stripRuby, unmarkedKanji, kataToHira, PUNCT_RE } from '../src/core/jp/kana.ts';
 import { normalizeKana } from '../src/core/speech-eval/index.ts';
 import { pronounce } from '../src/engines/jp/pronounce.ts';
@@ -87,6 +88,47 @@ async function main() {
         for (const i of l.items) if (!local.has(i)) err(`${where} ${l.id}`, `ítem inexistente ${i}`);
       for (const id of local) if (!inLessons.has(id)) err(where, `${id} no aparece en ninguna lección`);
     }
+  }
+
+  // exámenes oficiales (KG-09): formato del simulacro y kanji del nivel
+  {
+    const dir = path.join(CONTENT, 'jlpt');
+    const y = (f: string) => YAML.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as Record<string, unknown>;
+    const k = y('n5-kanji.yaml') as Record<string, string>;
+    const n5 = new Set([...`${k.grade1}${k.grade2}${k.grade3}`]);
+    if (n5.size !== 103) err('jlpt/n5-kanji.yaml', `${n5.size} kanji (se esperan 103)`);
+    const above = (where: string, text: string) => {
+      const bad = unmarkedKanji(text).filter((c) => !n5.has(c));
+      if (bad.length) err(where, `kanji por encima del N5 sin furigana: ${[...new Set(bad)].join('')}`);
+    };
+    const mres = MockFile.safeParse(y('n5-mock.yaml'));
+    if (!mres.success) err('jlpt/n5-mock.yaml', mres.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; '));
+    else {
+      const m = mres.data;
+      for (const e of mockShapeErrors(m.questions)) err('jlpt/n5-mock.yaml', e);
+      const qids = new Set<string>();
+      for (const q of m.questions) {
+        const at = `jlpt/n5-mock.yaml ${q.id}`;
+        if (qids.has(q.id)) err(at, 'id duplicado');
+        qids.add(q.id);
+        if (q.passage && !m.passages[q.passage]) err(at, `texto inexistente ${q.passage}`);
+        if (['kadai', 'point', 'hatsuwa', 'sokuji'].includes(q.mondai) && !q.audio?.length) err(at, 'falta el audio');
+        if (q.mondai === 'hatsuwa' && !q.scene) err(at, 'falta la escena');
+        if (!q.explain) warnings.push(`⚠ ${at}: sin explicación`);
+        [q.q, ...q.options, ...(q.audio ?? [])].forEach((t) => above(at, t));
+      }
+      for (const [id, t] of Object.entries(m.passages)) above(`jlpt/n5-mock.yaml ${id}`, t);
+      for (const [id, t] of Object.entries(m.instructions)) above(`jlpt/n5-mock.yaml instrucciones ${id}`, t.ja);
+    }
+    const diag = (y('diagnostic.yaml').questions as unknown[]) ?? [];
+    diag.forEach((raw, i) => {
+      const r = DiagQuestion.safeParse(raw);
+      if (!r.success) return err(`jlpt/diagnostic.yaml #${i + 1}`, r.error.issues.map((x) => x.message).join('; '));
+      if (r.data.band !== 'n4') [r.data.q, ...r.data.options].forEach((t) => above(`jlpt/diagnostic.yaml ${r.data.id}`, t));
+    });
+    for (const b of ['kana', 'n5', 'n4'])
+      if (diag.filter((q) => (q as { band?: string }).band === b).length < 4)
+        err('jlpt/diagnostic.yaml', `la franja ${b} necesita al menos 4 preguntas`);
   }
 
   // datos generados

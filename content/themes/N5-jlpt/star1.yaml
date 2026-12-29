@@ -1,0 +1,348 @@
+# Ruta JLPT N5 · lecciones de gramática y vocabulario (KG-09). Solo kanji del N5 sin furigana en palabras;
+# en las frases todo kanji va marcado. Revisión nativa pendiente.
+theme: N5
+star: 1
+review: pending
+words:
+  # L1 · これは なんですか
+  - { id: w.hon, surface: 本, kana: ほん, gloss: { es: libro, en: book }, pos: noun, emoji: "📕" }
+  - { id: w.kaban, surface: かばん, kana: かばん, gloss: { es: bolso, en: bag }, pos: noun, emoji: "👜" }
+  - { id: w.tokei, surface: とけい, kana: とけい, gloss: { es: reloj, en: watch }, pos: noun, emoji: "⌚" }
+  - { id: w.kasa, surface: かさ, kana: かさ, gloss: { es: paraguas, en: umbrella }, pos: noun, emoji: "☂️" }
+  - { id: w.kuruma, surface: 車, kana: くるま, gloss: { es: coche, en: car }, pos: noun, emoji: "🚗" }
+  - { id: w.tomodachi, surface: 友だち, kana: ともだち, gloss: { es: amigo, en: friend }, pos: noun, emoji: "🧑‍🤝‍🧑" }
+  # L2 · どこに ありますか
+  - { id: w.eki, surface: 駅, kana: えき, gloss: { es: estación, en: station }, pos: noun, emoji: "🚉" }
+  - { id: w.toire, surface: トイレ, kana: トイレ, gloss: { es: baño, en: toilet }, pos: noun, emoji: "🚻" }
+  - { id: w.mae, surface: 前, kana: まえ, gloss: { es: delante, en: in front }, pos: noun, emoji: "⬆️" }
+  - { id: w.ushiro, surface: 後ろ, kana: うしろ, gloss: { es: detrás, en: behind }, pos: noun, emoji: "⬇️" }
+  - { id: w.ue, surface: 上, kana: うえ, gloss: { es: encima, en: on top }, pos: noun, emoji: "🔼" }
+  - { id: w.shita, surface: 下, kana: した, gloss: { es: debajo, en: under }, pos: noun, emoji: "🔽" }
+  # L3 · まいにち なにを しますか
+  - { id: w.ikimasu, surface: 行きます, kana: いきます, gloss: { es: ir, en: to go }, pos: verb, emoji: "🚶" }
+  - { id: w.kimasu, surface: 来ます, kana: きます, gloss: { es: venir, en: to come }, pos: verb, emoji: "👋" }
+  - { id: w.kaerimasu, surface: 帰ります, kana: かえります, gloss: { es: volver (a casa), en: to go home }, pos: verb, emoji: "🏠" }
+  - { id: w.tabemasu, surface: 食べます, kana: たべます, gloss: { es: comer, en: to eat }, pos: verb, emoji: "🍚" }
+  - { id: w.nomimasu, surface: 飲みます, kana: のみます, gloss: { es: beber, en: to drink }, pos: verb, emoji: "🍵" }
+  - { id: w.mimasu, surface: 見ます, kana: みます, gloss: { es: ver, en: to see }, pos: verb, emoji: "👀" }
+  # L4 · きのう なにを しましたか
+  - { id: w.kyou, surface: 今日, kana: きょう, gloss: { es: hoy, en: today }, pos: noun, emoji: "📅" }
+  - { id: w.ashita, surface: あした, kana: あした, gloss: { es: mañana, en: tomorrow }, pos: noun, emoji: "➡️" }
+  - { id: w.kinou, surface: きのう, kana: きのう, gloss: { es: ayer, en: yesterday }, pos: noun, emoji: "⬅️" }
+  - { id: w.mainichi, surface: 毎日, kana: まいにち, gloss: { es: todos los días, en: every day }, pos: noun, emoji: "🔁" }
+  - { id: w.asa, surface: あさ, kana: あさ, gloss: { es: mañana (parte del día), en: morning }, pos: noun, emoji: "🌅" }
+  - { id: w.yoru, surface: よる, kana: よる, gloss: { es: noche, en: night }, pos: noun, emoji: "🌙" }
+  # L5 · たかいですか、やすいですか
+  - { id: w.takai, surface: 高い, kana: たかい, gloss: { es: caro; alto, en: expensive; tall }, pos: adj-i, emoji: "💰" }
+  - { id: w.yasui, surface: 安い, kana: やすい, gloss: { es: barato, en: cheap }, pos: adj-i, emoji: "🏷️" }
+  - { id: w.ookii, surface: 大きい, kana: おおきい, gloss: { es: grande, en: big }, pos: adj-i, emoji: "🐘" }
+  - { id: w.chiisai, surface: 小さい, kana: ちいさい, gloss: { es: pequeño, en: small }, pos: adj-i, emoji: "🐭" }
+  - { id: w.atarashii, surface: 新しい, kana: あたらしい, gloss: { es: nuevo, en: new }, pos: adj-i, emoji: "✨" }
+  - { id: w.furui, surface: 古い, kana: ふるい, gloss: { es: viejo (cosa), en: old (thing) }, pos: adj-i, emoji: "🏚️" }
+  - { id: w.kirei, surface: きれい, kana: きれい, gloss: { es: bonito; limpio, en: pretty; clean }, pos: adj-na, emoji: "🌸" }
+  - { id: w.shizuka, surface: しずか, kana: しずか, gloss: { es: tranquilo, en: quiet }, pos: adj-na, emoji: "🤫" }
+  # L6 · いっしょに 行きませんか
+  - { id: w.issho, surface: いっしょに, kana: いっしょに, gloss: { es: juntos, en: together }, pos: adv, emoji: "🤝" }
+  - { id: w.suki, surface: すき, kana: すき, gloss: { es: que gusta, en: liked }, pos: adj-na, emoji: "❤️" }
+  - { id: w.yasumi, surface: 休み, kana: やすみ, gloss: { es: descanso; vacaciones, en: break; holiday }, pos: noun, emoji: "🏖️" }
+  - { id: w.yama, surface: 山, kana: やま, gloss: { es: montaña, en: mountain }, pos: noun, emoji: "⛰️" }
+  - { id: w.umi, surface: うみ, kana: うみ, gloss: { es: mar, en: sea }, pos: noun, emoji: "🌊" }
+  - { id: w.tenki, surface: 天気, kana: てんき, gloss: { es: el tiempo (clima), en: weather }, pos: noun, emoji: "⛅" }
+  # L7 · ちょっと まって ください
+  - { id: w.kakimasu, surface: 書きます, kana: かきます, gloss: { es: escribir, en: to write }, pos: verb, emoji: "✍️" }
+  - { id: w.yomimasu, surface: 読みます, kana: よみます, gloss: { es: leer, en: to read }, pos: verb, emoji: "📖" }
+  - { id: w.kikimasu, surface: 聞きます, kana: ききます, gloss: { es: escuchar; preguntar, en: to listen; to ask }, pos: verb, emoji: "👂" }
+  - { id: w.hanashimasu, surface: 話します, kana: はなします, gloss: { es: hablar, en: to speak }, pos: verb, emoji: "🗣️" }
+  - { id: w.kaimasu, surface: 買います, kana: かいます, gloss: { es: comprar, en: to buy }, pos: verb, emoji: "🛍️" }
+  - { id: w.yasumimasu, surface: 休みます, kana: やすみます, gloss: { es: descansar; faltar, en: to rest; to be absent }, pos: verb, emoji: "😴" }
+  # L8 · なんにん ですか
+  - { id: w.hitori, surface: 一人, kana: ひとり, gloss: { es: una persona, en: one person }, pos: num, emoji: "🧍" }
+  - { id: w.futari, surface: 二人, kana: ふたり, gloss: { es: dos personas, en: two people }, pos: num, emoji: "👫" }
+  - { id: w.nannin, surface: 何人, kana: なんにん, gloss: { es: ¿cuántas personas?, en: how many people? }, pos: num, emoji: "👨‍👩‍👧" }
+  - { id: w.nanji, surface: 何時, kana: なんじ, gloss: { es: ¿qué hora?, en: what time? }, pos: num, emoji: "🕐" }
+  - { id: w.han, surface: 半, kana: はん, gloss: { es: y media, en: half past }, pos: num, emoji: "🕧" }
+  - { id: w.senshuu, surface: 先週, kana: せんしゅう, gloss: { es: la semana pasada, en: last week }, pos: noun, emoji: "⏪" }
+  - { id: w.raishuu, surface: 来週, kana: らいしゅう, gloss: { es: la semana que viene, en: next week }, pos: noun, emoji: "⏩" }
+phrases:
+  # L1
+  - id: p.n5.korehon
+    ja: これは{本|ほん}です。
+    kana: これはほんです
+    gloss: { es: Esto es un libro., en: This is a book. }
+    tiles: [これ, は, ほん, です]
+    cloze: { answer: は, options: [は, を, の] }
+    note: { es: "は (se dice «wa») marca de qué hablas: «en cuanto a esto…».", en: "は (said «wa») marks what you're talking about: «as for this…»." }
+  - id: p.n5.sorenan
+    ja: それは{何|なん}ですか。
+    kana: それはなんですか
+    readingOverride: "何 → なん (ante です)"
+    gloss: { es: ¿Qué es eso?, en: What is that? }
+    tiles: [それ, は, なん, ですか]
+    note: { es: "Añadir か convierte la frase en pregunta.", en: "Adding か turns the sentence into a question." }
+  - id: p.n5.watashinokasa
+    ja: これはわたしのかさです。
+    kana: これはわたしのかさです
+    gloss: { es: Este es mi paraguas., en: This is my umbrella. }
+    tiles: [これ, は, わたし, の, かさ, です]
+    cloze: { answer: の, options: [の, は, を] }
+    note: { es: "の une dos nombres: わたしのかさ = el paraguas de mí, mi paraguas.", en: "の links two nouns: わたしのかさ = the umbrella of me, my umbrella." }
+  - id: p.n5.gakuseijanai
+    ja: わたしは{学生|がくせい}じゃありません。
+    kana: わたしはがくせいじゃありません
+    gloss: { es: No soy estudiante., en: I'm not a student. }
+    accepted: [わたしはがくせいではありません]
+    tiles: [わたし, は, がくせい, じゃありません]
+    note: { es: "じゃありません es la negación de です (más formal: ではありません).", en: "じゃありません is the negative of です (more formal: ではありません)." }
+  - id: p.n5.anohito
+    ja: あの{人|ひと}はだれですか。
+    kana: あのひとはだれですか
+    gloss: { es: ¿Quién es esa persona?, en: Who is that person? }
+    tiles: [あの, ひと, は, だれ, ですか]
+  # L2
+  - id: p.n5.toiredoko
+    ja: トイレはどこですか。
+    kana: トイレはどこですか
+    gloss: { es: ¿Dónde está el baño?, en: Where is the toilet? }
+    tiles: [トイレ, は, どこ, ですか]
+  - id: p.n5.ekinomae
+    ja: "{駅|えき}の{前|まえ}にぎんこうがあります。"
+    kana: えきのまえにぎんこうがあります
+    gloss: { es: Hay un banco delante de la estación., en: There's a bank in front of the station. }
+    tiles: [えき, の, まえ, に, ぎんこう, が, あります]
+    cloze: { answer: に, options: [に, で, を] }
+    note: { es: "Lugar + に + あります: dónde está algo.", en: "Place + に + あります: where something is." }
+  - id: p.n5.tsukuenoue
+    ja: つくえの{上|うえ}に{本|ほん}があります。
+    kana: つくえのうえにほんがあります
+    gloss: { es: Hay un libro encima de la mesa., en: There's a book on the desk. }
+    tiles: [つくえ, の, うえ, に, ほん, が, あります]
+    cloze: { answer: が, options: [が, を, で] }
+  - id: p.n5.nekogaimasu
+    ja: いすの{下|した}にねこがいます。
+    kana: いすのしたにねこがいます
+    gloss: { es: Hay un gato debajo de la silla., en: There's a cat under the chair. }
+    tiles: [いす, の, した, に, ねこ, が, います]
+    cloze: { answer: います, options: [います, あります, です] }
+    note: { es: "います para seres vivos; あります para cosas.", en: "います for living things; あります for things." }
+  - id: p.n5.yamadasan
+    ja: "{山田|やまだ}さんはあそこにいます。"
+    kana: やまださんはあそこにいます
+    gloss: { es: El Sr. o la Sra. Yamada está allí., en: Mr. or Ms. Yamada is over there. }
+    tiles: [やまださん, は, あそこ, に, います]
+  # L3
+  - id: p.n5.gakkouhe
+    ja: "{毎日|まいにち}{学校|がっこう}へ{行|い}きます。"
+    kana: まいにちがっこうへいきます
+    gloss: { es: Voy a la escuela todos los días., en: I go to school every day. }
+    accepted: [まいにちがっこうにいきます]
+    tiles: [まいにち, がっこう, へ, いきます]
+    cloze: { answer: へ, options: [へ, を, で] }
+    note: { es: "へ (se dice «e») marca la dirección; también vale に.", en: "へ (said «e») marks direction; に also works." }
+  - id: p.n5.koohii
+    ja: コーヒーを{飲|の}みます。
+    kana: コーヒーをのみます
+    gloss: { es: Bebo café., en: I drink coffee. }
+    tiles: [コーヒー, を, のみます]
+    cloze: { answer: を, options: [を, が, に] }
+  - id: p.n5.resutorande
+    ja: レストランで{昼|ひる}ごはんを{食|た}べます。
+    kana: レストランでひるごはんをたべます
+    gloss: { es: Como en un restaurante., en: I have lunch at a restaurant. }
+    tiles: [レストラン, で, ひるごはん, を, たべます]
+    cloze: { answer: で, options: [で, に, を] }
+    note: { es: "で marca dónde ocurre una acción (comer, estudiar…).", en: "で marks where an action happens (eating, studying…)." }
+  - id: p.n5.shichiji
+    ja: "{七時|しちじ}にうちへ{帰|かえ}ります。"
+    kana: しちじにうちへかえります
+    readingOverride: "七時 → しちじ"
+    gloss: { es: Vuelvo a casa a las siete., en: I go home at seven. }
+    accepted: [しちじにうちにかえります]
+    tiles: [しちじ, に, うち, へ, かえります]
+    cloze: { answer: に, options: [に, で, を] }
+  - id: p.n5.terebi
+    ja: よるテレビを{見|み}ます。
+    kana: よるテレビをみます
+    gloss: { es: Por la noche veo la tele., en: I watch TV at night. }
+    tiles: [よる, テレビ, を, みます]
+  # L4
+  - id: p.n5.eiga
+    ja: きのう、えいがを{見|み}ました。
+    kana: きのうえいがをみました
+    gloss: { es: Ayer vi una película., en: I watched a film yesterday. }
+    tiles: [きのう, えいが, を, みました]
+    note: { es: "ます → ました: pasado.", en: "ます → ました: past tense." }
+  - id: p.n5.nanimo
+    ja: "{日曜日|にちようび}は{何|なに}もしませんでした。"
+    kana: にちようびはなにもしませんでした
+    readingOverride: "は partícula (el analizador no separa el kana)"
+    gloss: { es: El domingo no hice nada., en: I didn't do anything on Sunday. }
+    tiles: [にちようび, は, なにも, しませんでした]
+    note: { es: "なにも + negativo = nada. ません → ませんでした: pasado negativo.", en: "なにも + negative = nothing. ません → ませんでした: negative past." }
+  - id: p.n5.nanjini
+    ja: "{今日|きょう}は{何時|なんじ}に{起|お}きましたか。"
+    kana: きょうはなんじにおきましたか
+    readingOverride: "何時 → なんじ"
+    gloss: { es: ¿A qué hora te levantaste hoy?, en: What time did you get up today? }
+    tiles: [きょう, は, なんじ, に, おきましたか]
+    cloze: { answer: に, options: [に, で, が] }
+  - id: p.n5.rokujihan
+    ja: "{六時半|ろくじはん}に{起|お}きました。"
+    kana: ろくじはんにおきました
+    gloss: { es: Me levanté a las seis y media., en: I got up at half past six. }
+    tiles: [ろくじはん, に, おきました]
+  - id: p.n5.ashitamo
+    ja: あしたも{来|き}ますか。
+    kana: あしたもきますか
+    gloss: { es: ¿Vienes también mañana?, en: Are you coming tomorrow too? }
+    tiles: [あした, も, きますか]
+    cloze: { answer: も, options: [も, は, を] }
+    note: { es: "も = también; sustituye a は, が o を.", en: "も = also; it replaces は, が or を." }
+  # L5
+  - id: p.n5.yasuimise
+    ja: この{店|みせ}は{安|やす}いです。
+    kana: このみせはやすいです
+    gloss: { es: Esta tienda es barata., en: This shop is cheap. }
+    tiles: [この, みせ, は, やすいです]
+  - id: p.n5.takakunai
+    ja: このかばんは{高|たか}くないです。
+    kana: このかばんはたかくないです
+    gloss: { es: Este bolso no es caro., en: This bag isn't expensive. }
+    accepted: [このかばんはたかくありません]
+    tiles: [この, かばん, は, たかくないです]
+    note: { es: "Adjetivo い: たかい → たかくない (negativo).", en: "い-adjective: たかい → たかくない (negative)." }
+  - id: p.n5.shizukana
+    ja: しずかなこうえんですね。
+    kana: しずかなこうえんですね
+    gloss: { es: Qué parque tan tranquilo., en: What a quiet park. }
+    tiles: [しずかな, こうえん, ですね]
+    note: { es: "Adjetivo な delante de un nombre: しずか + な + こうえん.", en: "な-adjective before a noun: しずか + な + こうえん." }
+  - id: p.n5.heya
+    ja: "{部屋|へや}はきれいじゃありません。"
+    kana: へやはきれいじゃありません
+    gloss: { es: La habitación no está limpia., en: The room isn't clean. }
+    accepted: [へやはきれいではありません]
+    tiles: [へや, は, きれい, じゃありません]
+  - id: p.n5.oishikatta
+    ja: きのうのすしはおいしかったです。
+    kana: きのうのすしはおいしかったです
+    gloss: { es: El sushi de ayer estaba muy rico., en: Yesterday's sushi was delicious. }
+    tiles: [きのう, の, すし, は, おいしかったです]
+    note: { es: "Pasado del adjetivo い: おいしい → おいしかった.", en: "Past of an い-adjective: おいしい → おいしかった." }
+  # L6
+  - id: p.n5.ikimasenka
+    ja: いっしょに{行|い}きませんか。
+    kana: いっしょにいきませんか
+    gloss: { es: ¿Vamos juntos?, en: Shall we go together? }
+    tiles: [いっしょに, いきませんか]
+    note: { es: "〜ませんか: invitación amable.", en: "〜ませんか: a polite invitation." }
+  - id: p.n5.ikimashou
+    ja: ええ、{行|い}きましょう。
+    kana: ええいきましょう
+    gloss: { es: Sí, vamos., en: Yes, let's go. }
+    accepted: [はいいきましょう]
+    tiles: [ええ, いきましょう]
+  - id: p.n5.ikitai
+    ja: "{休|やす}みに{海|うみ}へ{行|い}きたいです。"
+    kana: やすみにうみへいきたいです
+    gloss: { es: En vacaciones quiero ir al mar., en: I want to go to the sea on holiday. }
+    accepted: [やすみにうみにいきたいです]
+    tiles: [やすみ, に, うみ, へ, いきたいです]
+    note: { es: "ます → たいです: quiero hacer algo.", en: "ます → たいです: I want to do something." }
+  - id: p.n5.nanigasuki
+    ja: "{何|なに}がすきですか。"
+    kana: なにがすきですか
+    gloss: { es: ¿Qué te gusta?, en: What do you like? }
+    tiles: [なに, が, すき, ですか]
+    cloze: { answer: が, options: [が, を, に] }
+    note: { es: "Lo que gusta se marca con が, no con を.", en: "What you like takes が, not を." }
+  - id: p.n5.iitenki
+    ja: いい{天気|てんき}ですね。
+    kana: いいてんきですね
+    gloss: { es: Hace buen tiempo, ¿eh?, en: Nice weather, isn't it? }
+    tiles: [いい, てんき, ですね]
+  # L7
+  - id: p.n5.kaitekudasai
+    ja: ここに{名前|なまえ}を{書|か}いてください。
+    kana: ここになまえをかいてください
+    gloss: { es: Escriba aquí su nombre, por favor., en: Please write your name here. }
+    tiles: [ここ, に, なまえ, を, かいてください]
+    cloze: { answer: を, options: [を, が, で] }
+    note: { es: "Forma て + ください: pedir algo con cortesía.", en: "て-form + ください: asking politely." }
+  - id: p.n5.matte
+    ja: ちょっとまってください。
+    kana: ちょっとまってください
+    gloss: { es: Espere un momento, por favor., en: Please wait a moment. }
+    tiles: [ちょっと, まってください]
+  - id: p.n5.ame
+    ja: "{雨|あめ}がふっています。"
+    kana: あめがふっています
+    gloss: { es: Está lloviendo., en: It's raining. }
+    tiles: [あめ, が, ふっています]
+    note: { es: "Forma て + います: algo que está pasando ahora.", en: "て-form + います: something happening now." }
+  - id: p.n5.nanishiteru
+    ja: "{今|いま}、{何|なに}をしていますか。"
+    kana: いまなにをしていますか
+    gloss: { es: ¿Qué estás haciendo ahora?, en: What are you doing now? }
+    tiles: [いま, なに, を, していますか]
+  - id: p.n5.yondeimasu
+    ja: "{本|ほん}を{読|よ}んでいます。"
+    kana: ほんをよんでいます
+    gloss: { es: Estoy leyendo un libro., en: I'm reading a book. }
+    tiles: [ほん, を, よんでいます]
+  # L8
+  - id: p.n5.kazoku
+    ja: "{家族|かぞく}は{何人|なんにん}ですか。"
+    kana: かぞくはなんにんですか
+    readingOverride: "何人 → なんにん"
+    gloss: { es: ¿Cuántos sois en tu familia?, en: How many people are in your family? }
+    tiles: [かぞく, は, なんにん, ですか]
+  - id: p.n5.yonin
+    ja: "{四人|よにん}です。"
+    kana: よにんです
+    readingOverride: "四人 → よにん"
+    gloss: { es: Somos cuatro., en: There are four of us. }
+    tiles: [よにん, です]
+    note: { es: "四人 se lee よにん (no しにん ni よんにん).", en: "四人 is read よにん (not しにん or よんにん)." }
+  - id: p.n5.imananji
+    ja: "{今|いま}、{何時|なんじ}ですか。"
+    kana: いまなんじですか
+    readingOverride: "何時 → なんじ"
+    gloss: { es: ¿Qué hora es?, en: What time is it now? }
+    tiles: [いま, なんじ, ですか]
+  - id: p.n5.sanjihan
+    ja: "{三時半|さんじはん}です。"
+    kana: さんじはんです
+    gloss: { es: Son las tres y media., en: It's half past three. }
+    tiles: [さんじはん, です]
+  - id: p.n5.raishuu
+    ja: "{来週|らいしゅう}、{日本|にほん}へ{行|い}きます。"
+    kana: らいしゅうにほんへいきます
+    readingOverride: "日本 → にほん"
+    gloss: { es: La semana que viene voy a Japón., en: I'm going to Japan next week. }
+    accepted: [らいしゅうにほんにいきます]
+    tiles: [らいしゅう, にほん, へ, いきます]
+lessons:
+  - id: L.N5.1
+    title: { es: "これは なんですか · です, は, の, か", en: "これは なんですか · です, は, の, か" }
+    items: [w.hon, w.kaban, w.tokei, w.kasa, w.kuruma, w.tomodachi, p.n5.korehon, p.n5.sorenan, p.n5.watashinokasa, p.n5.gakuseijanai, p.n5.anohito]
+  - id: L.N5.2
+    title: { es: "どこに ありますか · lugar, あります/います", en: "どこに ありますか · place, あります/います" }
+    items: [w.eki, w.toire, w.mae, w.ushiro, w.ue, w.shita, p.n5.toiredoko, p.n5.ekinomae, p.n5.tsukuenoue, p.n5.nekogaimasu, p.n5.yamadasan]
+  - id: L.N5.3
+    title: { es: "まいにち · verbos en ます, を, で, へ", en: "まいにち · ます verbs, を, で, へ" }
+    items: [w.ikimasu, w.kimasu, w.kaerimasu, w.tabemasu, w.nomimasu, w.mimasu, p.n5.gakkouhe, p.n5.koohii, p.n5.resutorande, p.n5.shichiji, p.n5.terebi]
+  - id: L.N5.4
+    title: { es: "きのう · pasado y horas", en: "きのう · past tense and times" }
+    items: [w.kyou, w.ashita, w.kinou, w.mainichi, w.asa, w.yoru, p.n5.eiga, p.n5.nanimo, p.n5.nanjini, p.n5.rokujihan, p.n5.ashitamo]
+  - id: L.N5.5
+    title: { es: "たかい・やすい · adjetivos い y な", en: "たかい・やすい · い and な adjectives" }
+    items: [w.takai, w.yasui, w.ookii, w.chiisai, w.atarashii, w.furui, w.kirei, w.shizuka, p.n5.yasuimise, p.n5.takakunai, p.n5.shizukana, p.n5.heya, p.n5.oishikatta]
+  - id: L.N5.6
+    title: { es: "いっしょに · invitar y querer (〜ませんか, 〜たい)", en: "いっしょに · inviting and wanting (〜ませんか, 〜たい)" }
+    items: [w.issho, w.suki, w.yasumi, w.yama, w.umi, w.tenki, p.n5.ikimasenka, p.n5.ikimashou, p.n5.ikitai, p.n5.nanigasuki, p.n5.iitenki]
+  - id: L.N5.7
+    title: { es: "まってください · forma て", en: "まってください · the て-form" }
+    items: [w.kakimasu, w.yomimasu, w.kikimasu, w.hanashimasu, w.kaimasu, w.yasumimasu, p.n5.kaitekudasai, p.n5.matte, p.n5.ame, p.n5.nanishiteru, p.n5.yondeimasu]
+  - id: L.N5.8
+    title: { es: "なんにん・なんじ · personas y horas", en: "なんにん・なんじ · people and times" }
+    items: [w.hitori, w.futari, w.nannin, w.nanji, w.han, w.senshuu, w.raishuu, p.n5.kazoku, p.n5.yonin, p.n5.imananji, p.n5.sanjihan, p.n5.raishuu]

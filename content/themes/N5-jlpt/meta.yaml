@@ -1,0 +1,10 @@
+# Ruta del JLPT N5 (KG-09, exámenes oficiales): gramática y vocabulario básicos del examen.
+id: N5
+track: jlpt
+title: { es: "JLPT N5 · gramática y vocabulario", en: "JLPT N5 · grammar and vocabulary" }
+ja: 日本語能力試験 N5
+emoji: "📜"
+canDo:
+  - { es: "Leer frases y textos cortos en hiragana, katakana y kanji básicos", en: "Read phrases and short texts in hiragana, katakana and basic kanji" }
+  - { es: "Entender conversaciones cortas y lentas de la vida diaria", en: "Understand short, slow everyday conversations" }
+  - { es: "Usar です/ます, partículas, adjetivos, pasado y la forma て", en: "Use です/ます, particles, adjectives, past tense and the て-form" }

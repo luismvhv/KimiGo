@@ -168,8 +168,11 @@ export const Lesson = z.object({
 });
 export type Lesson = z.infer<typeof Lesson>;
 
+/** Tema de viaje (T01–T18) o ruta de examen oficial (N5…N1). */
+export const ThemeId = z.string().regex(/^(T\d{2}|N[1-5])$/);
+
 export const StarFile = z.object({
-  theme: z.string().regex(/^T\d{2}$/),
+  theme: ThemeId,
   star: Star,
   review: Review,
   words: z.array(WordItem),
@@ -181,10 +184,12 @@ export const StarFile = z.object({
 export type StarFile = z.infer<typeof StarFile>;
 
 export const ThemeMeta = z.object({
-  id: z.string().regex(/^T\d{2}$/),
+  id: ThemeId,
   title: Gloss,
   ja: z.string(),
-  station: z.object({ name: Gloss, ja: z.string() }),
+  /** travel: ruta por Japón (estaciones); jlpt: ruta de un examen oficial (KG-09) */
+  track: z.enum(['travel', 'jlpt']).default('travel'),
+  station: z.object({ name: Gloss, ja: z.string() }).optional(),
   canDo: z.array(Gloss),
   emoji: z.string(),
 });
@@ -263,3 +268,69 @@ export type FudeGroup = z.infer<typeof FudeGroup>;
 /** Palabra en kana para practicar un kana dentro de una palabra. */
 export const KanaWord = z.object({ w: z.string(), gloss: Gloss, romaji: z.string() });
 export type KanaWord = z.infer<typeof KanaWord>;
+
+// ── Exámenes oficiales (KG-09) ────────────────────────────────────────────────
+export const MONDAI_IDS = [
+  'kanjiYomi',
+  'hyouki',
+  'bunmyaku',
+  'iikae',
+  'bunpou',
+  'narabe',
+  'bunshou',
+  'tanbun',
+  'chuubun',
+  'jouhou',
+  'kadai',
+  'point',
+  'hatsuwa',
+  'sokuji',
+] as const;
+
+/**
+ * Pregunta del simulacro. Marcas en `q`, opciones y textos: `__x__` subrayado, `＿＿` hueco,
+ * `★` hueco con estrella, `{base|lectura}` furigana (kanji por encima del nivel).
+ * La respuesta correcta va siempre primera en el contenido; la app baraja al mostrar.
+ */
+export const MockQuestion = z.object({
+  id: z.string(),
+  mondai: z.enum(MONDAI_IDS),
+  q: z.string(),
+  options: z.array(z.string()).min(3).max(4),
+  /** id de un texto de `passages` (読解) */
+  passage: z.string().optional(),
+  /** guion de audio (聴解): «N: …» narrador, «M: …» hombre, «F: …» mujer */
+  audio: z.array(z.string().regex(/^[NMF]: /)).optional(),
+  /** 発話表現: lo que mostraría el dibujo */
+  scene: z.object({ emoji: z.string(), es: z.string(), en: z.string() }).optional(),
+  explain: Gloss.optional(),
+});
+export type MockQuestion = z.infer<typeof MockQuestion>;
+
+export const MockFile = z.object({
+  level: z.enum(['N5', 'N4', 'N3', 'N2', 'N1']),
+  review: Review,
+  /** instrucciones de cada tipo de pregunta, como en el cuadernillo, con su traducción */
+  instructions: z.record(z.enum(MONDAI_IDS), z.object({ ja: z.string(), es: z.string(), en: z.string() })),
+  passages: z.record(z.string(), z.string()),
+  questions: z.array(MockQuestion),
+});
+export type MockFile = z.infer<typeof MockFile>;
+
+export const DiagQuestion = z.object({
+  id: z.string(),
+  band: z.enum(['kana', 'n5', 'n4']),
+  q: z.string(),
+  /** qué se pregunta (la consigna, en ES/EN) */
+  ask: Gloss,
+  options: z.array(z.string()).min(3).max(4),
+});
+export type DiagQuestion = z.infer<typeof DiagQuestion>;
+
+/** public/data/jlpt-n5.json */
+export const JlptPack = z.object({
+  kanji: z.array(z.string()),
+  mock: MockFile,
+  diagnostic: z.array(DiagQuestion),
+});
+export type JlptPack = z.infer<typeof JlptPack>;

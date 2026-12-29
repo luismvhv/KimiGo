@@ -1,0 +1,22 @@
+# Prueba de nivel (KG-09): 15 preguntas en tres franjas (kana · N5 · N4) para decidir por dónde empezar.
+# Preguntas originales. La respuesta correcta va primera; la app baraja.
+review: pending
+questions:
+  # kana: leer hiragana y katakana
+  - { id: d01, band: kana, q: さかな, ask: { es: "¿Cómo se lee?", en: "How do you read it?" }, options: [sakana, sakama, takana, sakina] }
+  - { id: d02, band: kana, q: てがみ, ask: { es: "¿Cómo se lee?", en: "How do you read it?" }, options: [tegami, tekami, negami, tegai] }
+  - { id: d03, band: kana, q: テレビ, ask: { es: "¿Cómo se lee?", en: "How do you read it?" }, options: [terebi, tenebi, rerebi, terebu] }
+  - { id: d04, band: kana, q: コーヒー, ask: { es: "¿Cómo se lee?", en: "How do you read it?" }, options: [kōhī, kōchī, yōhī, kōhō] }
+  - { id: d05, band: kana, q: きょう, ask: { es: "¿Cómo se lee?", en: "How do you read it?" }, options: [kyō, kiyō, kyu, kyōu] }
+  # N5: kanji, vocabulario y gramática
+  - { id: d06, band: n5, q: "__学校__へ 行きます。", ask: { es: "¿Cómo se lee lo subrayado?", en: "How is the underlined part read?" }, options: [がっこう, がくこう, かっこう, がっこ] }
+  - { id: d07, band: n5, q: "この 本は （　） です。とても おもしろいです。", ask: { es: "¿Qué encaja mejor?", en: "What fits best?" }, options: [あたらしい, せまい, くらい, いたい] }
+  - { id: d08, band: n5, q: "えきで 友だち（　）会いました。", ask: { es: "¿Qué partícula falta?", en: "Which particle is missing?" }, options: [に, を, で, へ] }
+  - { id: d09, band: n5, q: "きのうは さむ（　）です。", ask: { es: "¿Cómo se completa?", en: "How does it end?" }, options: [かった, いでした, くて, いだった] }
+  - { id: d10, band: n5, q: "まどを あけて（　）。", ask: { es: "¿Cómo se pide con cortesía?", en: "How do you ask politely?" }, options: [ください, あげます, います, もらいます] }
+  - { id: d11, band: n5, q: "__来週__ テストが あります。", ask: { es: "¿Cómo se lee lo subrayado?", en: "How is the underlined part read?" }, options: [らいしゅう, らいしゅ, くるしゅう, らいしょう] }
+  # N4: gramática y vocabulario del nivel siguiente
+  - { id: d12, band: n4, q: "{雨|あめ}が ふり（　）です。かさを もって 行きましょう。", ask: { es: "¿Qué encaja mejor?", en: "What fits best?" }, options: [そう, たい, ながら, ても] }
+  - { id: d13, band: n4, q: "先生に しゅくだいを わすれた ことを （　）。", ask: { es: "¿Qué encaja mejor?", en: "What fits best?" }, options: [しかられました, しかりました, しかってください, しかりたいです] }
+  - { id: d14, band: n4, q: "{日本語|にほんご}が 話せる（　）なりました。", ask: { es: "¿Qué falta?", en: "What's missing?" }, options: [ように, ために, ばかり, ところ] }
+  - { id: d15, band: n4, q: "あした 雨（　）、出かけません。", ask: { es: "¿Qué encaja mejor?", en: "What fits best?" }, options: [だったら, なのに, でも, らしく] }

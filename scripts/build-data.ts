@@ -19,6 +19,9 @@ import {
   Particle,
   FudeGroup,
   KanaWord,
+  MockFile,
+  DiagQuestion,
+  JlptPack,
   type KanjiItem as KanjiItemT,
   type DictCard,
   type Gloss,
@@ -482,13 +485,28 @@ async function buildKanaWords() {
   write('kana-words.json', out);
 }
 
+// ── Exámenes oficiales (KG-09) ─────────────────────────────────────────────────
+function buildJlpt() {
+  const dir = path.join(CONTENT, 'jlpt');
+  const y = (f: string) => YAML.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as Record<string, unknown>;
+  const k = y('n5-kanji.yaml') as Record<string, string>;
+  const pack = JlptPack.parse({
+    kanji: [...`${k.grade1}${k.grade2}${k.grade3}`],
+    mock: MockFile.parse(y('n5-mock.yaml')),
+    diagnostic: (y('diagnostic.yaml').questions as unknown[]).map((q) => DiagQuestion.parse(q)),
+  });
+  write('jlpt-n5.json', pack);
+}
+
 async function main() {
   console.log('Construyendo public/data…');
   const kana = buildKana();
   const themes = buildThemes();
+  buildJlpt();
   await buildDict(themes);
   for (const t of themes) write(`themes/${t.id}.json`, t);
-  const kanji = buildKanji(themes);
+  // el orden de los kanji (y con él los grupos de Fude y el progreso guardado) solo depende de los temas de viaje
+  const kanji = buildKanji(themes.filter((t) => t.track !== 'jlpt'));
   buildGroups(kanji);
   await buildKanaWords();
   const g = (n: number) => kanji.filter((k) => k.grade === n && !(k.survival && k.grade > 3)).length;

@@ -12,6 +12,7 @@ import type {
   WordItem,
   PhraseItem,
   MinimalPair,
+  JlptPack,
 } from '../core/content/schema.ts';
 
 export interface Family {
@@ -36,6 +37,8 @@ function load<T>(rel: string): Promise<T> {
 }
 
 export const loadKana = () => load<KanaItem[]>('kana.json');
+/** Ruta, simulacro y prueba de nivel del JLPT N5 (KG-09) */
+export const loadJlptN5 = () => load<JlptPack>('jlpt-n5.json');
 export const loadKanjiGrade = (g: 1 | 2 | 3) => load<KanjiItem[]>(`kanji/grade-${g}.json`);
 export const loadSurvivalKanji = () => load<KanjiItem[]>('kanji/survival.json');
 export const loadThemeIndex = () => load<ThemeIndexEntry[]>('themes/index.json');
